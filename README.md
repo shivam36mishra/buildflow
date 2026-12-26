@@ -100,3 +100,13 @@ npm start
 For deployment, set NODE_ENV=production, CLIENT_URL to the exact HTTPS public origin (no trailing slash), a private JWT_SECRET, and your existing MONGODB_URI. Serve through a TLS-enabled host or trusted reverse proxy. Only configure TRUST_PROXY_HOPS for a known proxy topology; do not trust arbitrary forwarding headers. Use the relative /api frontend default, not separate unrelated-domain frontend/backend URLs. For local production-bundle verification use NODE_ENV=development and include http://localhost:5000 in CLIENT_URL; do not use insecure production settings. If using Vite preview on 4173, explicitly allow http://localhost:4173 in CLIENT_URL.
 
 See SECURITY-REVIEW.md for findings, fixes and remaining verification.
+
+## Install BuildFlow on a laptop or phone
+
+BuildFlow is an installable Progressive Web App (PWA). It retains the existing
+website and account data, with an installable app icon and standalone window on
+compatible browsers. Build the frontend and open the same-origin site at
+http://localhost:5000 for local testing, or the deployed HTTPS public URL for
+mobile installation. The service worker does not cache private data; internet
+access is required to work with the workspace. See [docs/PWA.md](docs/PWA.md)
+for installation, testing, and deployment steps.

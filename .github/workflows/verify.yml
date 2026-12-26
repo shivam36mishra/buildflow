@@ -31,6 +31,8 @@ jobs:
       - name: Type check and production build
         run: npm run build
         working-directory: frontend
+      - name: Verify PWA assets and offline safety
+        run: node --test checks/check-pwa.mjs
       - name: Lint
         run: npm run lint
         working-directory: frontend

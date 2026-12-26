@@ -23,3 +23,14 @@
 ## Password minimum adjustment
 
 - Registration and password change now accept passwords of at least eight Unicode code points, with the existing 72 UTF-8-byte limit. Existing passwords and sessions are unaffected; hashing, rate limits, cookie security and other protections are unchanged. An eight-character minimum is a user-requested trade-off, not current NIST password-only guidance.
+
+## Progressive Web App (PWA)
+
+- Added a web app manifest, desktop/mobile icons derived from the existing logo,
+  and Apple home-screen metadata for installation from compatible browsers.
+- Registered a network-only service worker for built frontend bundles on
+  secure origins, with a generic offline navigation notice and no private
+  API/record caching or background sync.
+- Added automated PWA checks and optional browser verification; preserved all
+  original page components, styling, application content, backend code,
+  MongoDB schemas and dependency locks.

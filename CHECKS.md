@@ -49,3 +49,24 @@ See SECURITY-REVIEW.md for the complete review and residual risks.
 - All 19 automated tests passed again, including acceptance of exactly eight characters and rejection of seven at registration and password change.
 - Production build passed; lint retains the four existing Fast Refresh warnings.
 - Chromium verified eight-character registration, password change, sign-out after change, and sign-in with the new password using the built frontend and isolated backend fixture.
+
+## Progressive Web App update
+
+- Production frontend build and TypeScript: passed. Lint: passed with the same
+  four existing Fast Refresh warnings.
+- All 19 existing backend/API/security tests: passed.
+- Two new PWA tests: passed (manifest, exact icon sizes, production asset
+  inclusion, navigation-only worker and no cache interception of API requests).
+- Chromium smoke test on localhost and local HTTPS production fixture: passed
+  (zero browser installability errors, worker activation, sign-in, project
+  navigation and refresh, offline notice, empty Cache Storage and reconnect,
+  Pixel 7 and iPhone 13 viewport/touch emulation).
+- Existing complete Chromium workspace and HTTPS session regression tests:
+  passed again. Tests used synthetic data and a local test TLS certificate.
+- All original UI page components, styles, assets, backend files (27), and
+  package lock files compared byte-for-byte against the password-update ZIP
+  and were unchanged. No new dependencies.
+- Actual Windows installation, physical Android/iPhone installation (including
+  Safari), live Atlas data, and deployed TLS remain manual verification steps.
+
+See docs/PWA.md for local testing and install instructions.
