@@ -69,7 +69,7 @@ router.post('/password', sensitiveLimit, async (req, res, next) => {
   try {
     const { currentPassword, newPassword } = req.body || {};
     if (!passwordInput(currentPassword) || !newPasswordInput(newPassword) || currentPassword === newPassword)
-      return res.status(400).json({ message: 'Enter your current password and a different new password (15 characters minimum, 72 UTF-8 bytes maximum).' });
+      return res.status(400).json({ message: 'Enter your current password and a different new password (8 characters minimum, 72 UTF-8 bytes maximum).' });
     const user = await User.findById(req.user._id).select('+password');
     if (!user || !await bcrypt.compare(currentPassword, user.password))
       return res.status(400).json({ message: 'Current password is incorrect.' });

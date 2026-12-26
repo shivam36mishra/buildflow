@@ -23,6 +23,7 @@ import ReportsPage from "../components/dashboard/ReportsPage";
 import SettingsPage from "../components/dashboard/SettingsPage";
 
 import LoginPage from "../components/auth/LoginPage";
+import LandingPage from "../pages/LandingPage";
 import { useAuth } from "../context/AuthContext";
 
 // Settings Route
@@ -219,6 +220,7 @@ export default function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<PublicRoute><LandingPage /></PublicRoute>} />
         {/* Dashboard */}
         <Route
           path="/dashboard"

@@ -84,7 +84,7 @@ function WorkerDetailsPage() {
   if (projectsLoading || projectsError) return <ProjectDataStatus />;
   if (loading) {
     return (
-      <div className="p-8 text-center text-slate-500">
+      <div className="p-8 text-center text-bf-muted">
         Loading worker details...
       </div>
     );
@@ -93,13 +93,13 @@ function WorkerDetailsPage() {
   if (!worker) {
     return (
       <div className="p-8">
-        <h2 className="text-xl font-bold text-slate-800 dark:text-white">
+        <h2 className="text-xl font-bold text-bf-text">
           {loadError || "Worker not found"}
         </h2>
 
         <button
           onClick={() => navigate("/workers")}
-          className="mt-4 flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+          className="mt-4 flex items-center gap-2 rounded-lg bg-bf-steel px-4 py-2 text-white hover:bg-bf-steel-light"
         >
           <LuArrowLeft />
           Back to Workers
@@ -109,23 +109,23 @@ function WorkerDetailsPage() {
   }
 
   return (
-    <div className="space-y-6 p-4 sm:p-6">
+    <div className="bf-page-content mx-auto max-w-7xl space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <button
             onClick={() => navigate("/workers")}
-            className="mb-3 flex items-center gap-2 text-sm text-slate-500 hover:text-blue-600 dark:text-slate-400"
+            className="mb-3 flex items-center gap-2 text-sm text-bf-muted hover:text-bf-steel"
           >
             <LuArrowLeft />
             Back to Workers
           </button>
 
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-white">
+          <h1 className="text-2xl font-bold text-bf-text">
             Worker Details
           </h1>
 
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-bf-muted">
             View and manage worker information
           </p>
         </div>
@@ -141,9 +141,9 @@ function WorkerDetailsPage() {
 
       {mutationError && <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-300">{mutationError}</p>}
       {/* Worker Profile */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-xl border border-bf-line bg-bf-concrete-2 p-6 shadow-sm ">
         <div className="flex flex-wrap items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-2xl font-bold text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-bf-steel/10 text-2xl font-bold text-bf-steel">
             {worker.name
               .split(" ")
               .map((part) => part[0])
@@ -153,56 +153,56 @@ function WorkerDetailsPage() {
           </div>
 
           <div>
-            <h2 className="text-xl font-bold text-slate-800 dark:text-white">
+            <h2 className="text-xl font-bold text-bf-text">
               {worker.name}
             </h2>
 
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-bf-muted">
               {worker.role}
             </p>
 
-            <span className="mt-2 inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+            <span className="mt-2 inline-block rounded-full bg-bf-steel/10 px-3 py-1 text-xs font-medium text-bf-steel">
               {worker.status}
             </span>
           </div>
         </div>
 
-        <div className="mt-6 grid gap-5 border-t border-slate-100 pt-6 sm:grid-cols-2 dark:border-slate-800">
+        <div className="mt-6 grid gap-5 border-t border-bf-line pt-6 sm:grid-cols-2 ">
           <div className="flex items-center gap-3">
-            <LuPhone className="text-slate-400" />
+            <LuPhone className="text-bf-muted" />
             <div>
-              <p className="text-xs text-slate-500">Phone</p>
-              <p className="text-sm font-medium text-slate-800 dark:text-white">
+              <p className="text-xs text-bf-muted">Phone</p>
+              <p className="text-sm font-medium text-bf-text">
                 {worker.phone}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <LuBriefcaseBusiness className="text-slate-400" />
+            <LuBriefcaseBusiness className="text-bf-muted" />
             <div>
-              <p className="text-xs text-slate-500">Project</p>
-              <p className="text-sm font-medium text-slate-800 dark:text-white">
+              <p className="text-xs text-bf-muted">Project</p>
+              <p className="text-sm font-medium text-bf-text">
                 {projects.find(p => p.id === worker.projectId)?.name ?? "Unavailable project"}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <LuMapPin className="text-slate-400" />
+            <LuMapPin className="text-bf-muted" />
             <div>
-              <p className="text-xs text-slate-500">Location</p>
-              <p className="text-sm font-medium text-slate-800 dark:text-white">
+              <p className="text-xs text-bf-muted">Location</p>
+              <p className="text-sm font-medium text-bf-text">
                 {worker.location}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <LuUser className="text-slate-400" />
+            <LuUser className="text-bf-muted" />
             <div>
-              <p className="text-xs text-slate-500">Attendance</p>
-              <p className="text-sm font-medium text-slate-800 dark:text-white">
+              <p className="text-xs text-bf-muted">Attendance</p>
+              <p className="text-sm font-medium text-bf-text">
                 {worker.attendance}%
               </p>
             </div>
@@ -213,9 +213,9 @@ function WorkerDetailsPage() {
       {/* Edit Form */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+        className="rounded-xl border border-bf-line bg-bf-concrete-2 p-6 shadow-sm "
       >
-        <h2 className="mb-6 text-lg font-bold text-slate-800 dark:text-white">
+        <h2 className="mb-6 text-lg font-bold text-bf-text">
           Edit Worker Information
         </h2>
 
@@ -227,7 +227,7 @@ function WorkerDetailsPage() {
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-2 block text-sm font-medium text-bf-text">
               Full Name
             </label>
             <input
@@ -237,12 +237,12 @@ function WorkerDetailsPage() {
               onChange={(e) =>
                 setFormData({ ...formData, name: e.target.value })
               }
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              className="w-full rounded-lg border border-bf-line bg-bf-concrete-2 px-4 py-2.5 text-sm text-bf-text outline-none focus:border-bf-steel"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-2 block text-sm font-medium text-bf-text">
               Phone Number
             </label>
             <input
@@ -252,12 +252,12 @@ function WorkerDetailsPage() {
               onChange={(e) =>
                 setFormData({ ...formData, phone: e.target.value })
               }
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              className="w-full rounded-lg border border-bf-line bg-bf-concrete-2 px-4 py-2.5 text-sm text-bf-text outline-none focus:border-bf-steel"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-2 block text-sm font-medium text-bf-text">
               Role
             </label>
             <input
@@ -267,22 +267,22 @@ function WorkerDetailsPage() {
               onChange={(e) =>
                 setFormData({ ...formData, role: e.target.value })
               }
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              className="w-full rounded-lg border border-bf-line bg-bf-concrete-2 px-4 py-2.5 text-sm text-bf-text outline-none focus:border-bf-steel"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-2 block text-sm font-medium text-bf-text">
               Project
             </label>
-            <select required value={formData.projectId} onChange={e => setFormData({ ...formData, projectId: e.target.value })} className={"w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"}>
+            <select required value={formData.projectId} onChange={e => setFormData({ ...formData, projectId: e.target.value })} className={"w-full rounded-lg border border-bf-line bg-bf-concrete-2 px-4 py-2.5 text-sm text-bf-text outline-none focus:border-bf-steel"}>
                     <option value="">Select project</option>
                     {projects.map(project => <option key={project.id} value={project.id}>{project.name} · {project.location}</option>)}
                   </select>
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-2 block text-sm font-medium text-bf-text">
               Location
             </label>
             <input
@@ -292,12 +292,12 @@ function WorkerDetailsPage() {
               onChange={(e) =>
                 setFormData({ ...formData, location: e.target.value })
               }
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              className="w-full rounded-lg border border-bf-line bg-bf-concrete-2 px-4 py-2.5 text-sm text-bf-text outline-none focus:border-bf-steel"
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-2 block text-sm font-medium text-bf-text">
               Status
             </label>
             <select
@@ -308,7 +308,7 @@ function WorkerDetailsPage() {
                   status: e.target.value as WorkerStatus,
                 })
               }
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              className="w-full rounded-lg border border-bf-line bg-bf-concrete-2 px-4 py-2.5 text-sm text-bf-text outline-none focus:border-bf-steel"
             >
               <option value="Active">Active</option>
               <option value="On Leave">On Leave</option>
@@ -317,7 +317,7 @@ function WorkerDetailsPage() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label className="mb-2 block text-sm font-medium text-bf-text">
               Attendance (%)
             </label>
             <input
@@ -332,7 +332,7 @@ function WorkerDetailsPage() {
                   attendance: Number(e.target.value),
                 })
               }
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              className="w-full rounded-lg border border-bf-line bg-bf-concrete-2 px-4 py-2.5 text-sm text-bf-text outline-none focus:border-bf-steel"
             />
           </div>
         </div>
@@ -340,7 +340,7 @@ function WorkerDetailsPage() {
         <div className="mt-7 flex justify-end">
           <button
             type="submit" disabled={busy}
-            className="flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+            className="flex items-center gap-2 rounded-lg bg-bf-steel px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-bf-steel-light"
           >
             <LuSave />
             Save Changes

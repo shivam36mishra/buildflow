@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { LuX } from "react-icons/lu";
 import type { MouseEvent } from "react";
 import { Link } from "react-router-dom";
+import { Brand } from "../common/Brand";
 
 import {
   PRIMARY_NAVIGATION,
@@ -61,34 +62,15 @@ export function Sidebar({
       <aside
         ref={panelRef}
         aria-label="Primary navigation"
-        className={`fixed inset-y-0 left-0 z-50 flex h-full w-[264px] shrink-0 flex-col bg-bf-ink transition-transform duration-300 ease-swift md:sticky md:top-0 md:translate-x-0 ${
+        className={`bf-sidebar fixed inset-y-0 left-0 z-50 flex h-dvh w-[238px] shrink-0 flex-col bg-bf-ink transition-transform duration-300 ease-swift md:sticky md:top-0 md:translate-x-0 ${
           isMobileOpen
             ? "translate-x-0"
             : "-translate-x-full"
         }`}
       >
         {/* Brand */}
-        <div className="relative flex items-center justify-between overflow-hidden px-5 py-6">
-          {/* Blueprint background */}
-          <div className="pointer-events-none absolute inset-0 bg-blueprint-grid opacity-40" />
-
-          <Link
-            to="/dashboard"
-            onClick={onMobileClose}
-               className="relative flex items-center gap-3"
-             >
-            <BrandMark />
-
-            <div className="leading-tight">
-              <p className="font-display text-[15px] font-semibold tracking-tight text-white">
-                BuildFlow
-              </p>
-
-              <p className="font-data text-[10px] uppercase tracking-[0.14em] text-bf-steel-light">
-                AI Site Control
-              </p>
-            </div>
-          </Link>
+        <div className="relative flex items-center justify-between px-5 py-7">
+          <Brand to="/dashboard" onClick={onMobileClose} />
 
           {/* Mobile close button */}
           <button
@@ -105,8 +87,8 @@ export function Sidebar({
 
         {/* Primary Navigation */}
         <nav className="scrollbar-thin flex-1 overflow-y-auto px-3 py-5">
-          <p className="px-3 pb-2 font-data text-[10px] uppercase tracking-[0.14em] text-white/35">
-            Operations
+          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-white/45">
+            Workspace
           </p>
 
           <ul className="space-y-1">
@@ -123,6 +105,7 @@ export function Sidebar({
 
         {/* Footer Navigation */}
         <div className="border-t border-white/10 px-3 py-4">
+          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-white/45">Account</p>
           <ul className="space-y-1">
             {FOOTER_NAVIGATION.map((item) => (
               <NavRow
@@ -158,15 +141,15 @@ function NavRow({
   if (item.isDestructive) {
     return (
       <li>
-        <a
-          href={item.href}
+        <Link
+          to={item.href}
           onClick={(e) => onClick(e, item)}
           className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium text-white/60 transition-colors duration-150 hover:bg-bf-danger/15 hover:text-bf-danger"
         >
           <Icon size={18} className="shrink-0" />
 
           {item.label}
-        </a>
+        </Link>
       </li>
     );
   }
@@ -181,13 +164,13 @@ function NavRow({
         }`}
       />
 
-      <a
-        href={item.href}
+      <Link
+        to={item.href}
         onClick={(e) => onClick(e, item)}
         aria-current={isActive ? "page" : undefined}
-        className={`group flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition-all duration-150 ease-swift ${
+        className={`bf-nav-item group flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition-all duration-150 ease-swift ${
           isActive
-            ? "bg-white/[0.08] text-white"
+            ? "bg-white/[0.10] text-white"
             : "text-white/60 hover:translate-x-0.5 hover:bg-white/[0.06] hover:text-white"
         }`}
       >
@@ -201,66 +184,8 @@ function NavRow({
         />
 
         {item.label}
-      </a>
+      </Link>
     </li>
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* BuildFlow Brand Mark                                                       */
-/* -------------------------------------------------------------------------- */
-
-function BrandMark() {
-  return (
-    <svg
-      width="30"
-      height="30"
-      viewBox="0 0 30 30"
-      fill="none"
-      aria-hidden="true"
-    >
-      {/* Main blueprint box */}
-      <rect
-        x="0.75"
-        y="0.75"
-        width="28.5"
-        height="28.5"
-        rx="7"
-        fill="#142236"
-        stroke="#2A72B5"
-        strokeWidth="1"
-      />
-
-      {/* Corner registration ticks */}
-      <path
-        d="M6 6H10M6 6V10"
-        stroke="#4A8FD1"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-
-      <path
-        d="M24 24H20M24 24V20"
-        stroke="#4A8FD1"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-
-      {/* Construction/building symbol */}
-      <path
-        d="M11 20L15 10L19 20"
-        stroke="#F2A93B"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-
-      <path
-        d="M12.6 16.5H17.4"
-        stroke="#F2A93B"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}

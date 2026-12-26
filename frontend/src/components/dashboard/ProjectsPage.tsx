@@ -22,7 +22,7 @@ import { projectErrorMessage } from "../../services/projectService";
 const statusConfig = {
   "On Track": {
     icon: LuCircleCheck,
-    className: "bg-emerald-500/10 text-emerald-400",
+    className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   },
   "At Risk": {
     icon: LuCircleAlert,
@@ -30,7 +30,7 @@ const statusConfig = {
   },
   Completed: {
     icon: LuCircleCheck,
-    className: "bg-blue-500/10 text-blue-400",
+    className: "bg-blue-500/10 text-blue-700 dark:text-blue-300",
   },
 };
 
@@ -197,9 +197,9 @@ export default function ProjectsPage() {
   if (loading || error) return <ProjectDataStatus />;
 
   return (
-    <div className="mx-auto w-full max-w-[1450px] space-y-6">
+    <div className="bf-page-content mx-auto w-full max-w-[1450px] space-y-6">
       {/* Page Header */}
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <section className="bf-module-header flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-data text-[10px] uppercase tracking-[0.16em] text-bf-steel">
             Operations
@@ -226,7 +226,7 @@ export default function ProjectsPage() {
       </section>
 
       {mutationError && !isModalOpen && (
-        <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500">{mutationError}</p>
+        <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">{mutationError}</p>
       )}
 
       {/* Summary Cards */}
@@ -303,7 +303,7 @@ export default function ProjectsPage() {
       </section>
 
       {/* Projects Table */}
-      <section className="overflow-hidden rounded-xl border border-bf-line bg-bf-concrete-2">
+      <section className="bf-panel overflow-hidden rounded-xl border border-bf-line bg-bf-concrete-2">
         <div className="flex flex-col gap-1 border-b border-bf-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-display text-lg font-semibold text-bf-text">
@@ -382,7 +382,7 @@ export default function ProjectsPage() {
 
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="h-2 w-24 overflow-hidden rounded-full bg-bf-ink-3">
+                          <div className="h-2 w-24 overflow-hidden rounded-full bg-bf-line">
                             <div
                               className="h-full rounded-full bg-bf-steel transition-all"
                               style={{ width: `${project.progress}%` }}
@@ -603,7 +603,7 @@ export default function ProjectsPage() {
 
               </fieldset>
               {mutationError && (
-                <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500">{mutationError}</p>
+                <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">{mutationError}</p>
               )}
               <div className="flex justify-end gap-3 border-t border-bf-line pt-5">
                 <button
@@ -655,7 +655,7 @@ function SummaryCard({
   warning?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-bf-line bg-bf-concrete-2 p-5 transition hover:border-bf-steel/40">
+    <div className="bf-metric-card rounded-xl border border-bf-line bg-bf-concrete-2 p-5 transition hover:border-bf-steel/40">
       <div className="flex items-start justify-between">
         <div>
           <p className="font-data text-[10px] uppercase tracking-[0.12em] text-bf-muted">

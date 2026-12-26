@@ -26,7 +26,7 @@ export default function ProfilePage() {
     .toUpperCase();
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 pb-10">
+    <div className="bf-page-content mx-auto max-w-6xl space-y-6 pb-10">
 
       {/* Page Heading */}
 
@@ -57,15 +57,15 @@ export default function ProfilePage() {
 
       <div className="overflow-hidden rounded-2xl border border-bf-line bg-bf-concrete-2 shadow-sm">
 
-        <div className="h-32 bg-gradient-to-r from-slate-800 via-blue-900 to-slate-700 sm:h-40" />
+        <div className="bf-profile-banner h-32 sm:h-40" />
 
         <div className="px-5 pb-6 sm:px-8">
 
-          <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-5 pt-4 sm:flex-row sm:items-end sm:justify-between">
 
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
 
-              <div className="flex h-24 w-24 items-center justify-center rounded-2xl border-4 border-bf-concrete-2 bg-bf-steel text-3xl font-bold text-white shadow-lg sm:h-28 sm:w-28">
+              <div className="relative -mt-16 flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border-4 border-bf-concrete-2 bg-bf-steel text-3xl font-bold text-white shadow-lg sm:-mt-20 sm:h-28 sm:w-28">
                 {initials}
               </div>
 

@@ -66,7 +66,7 @@ function SummaryCard({
   icon: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-bf-line bg-bf-concrete-2 p-5 shadow-panel">
+    <div className="bf-metric-card rounded-xl border border-bf-line bg-bf-concrete-2 p-5 shadow-panel">
       <div className="flex items-start justify-between">
         <div>
           <p className="font-data text-[10px] uppercase tracking-[0.14em] text-bf-muted">
@@ -77,7 +77,7 @@ function SummaryCard({
           </p>
           <p className="mt-1 text-xs text-bf-muted">{subtitle}</p>
         </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-bf-steel/10 text-bf-steel">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-bf-steel/10 text-bf-steel">
           {icon}
         </div>
       </div>
@@ -194,11 +194,11 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
   if (loading || error) return <WorkspaceDataStatus />;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="bf-page-content mx-auto max-w-7xl space-y-6">
       {!isModalOpen && mutationError && <p role="alert" className="text-sm text-red-600 dark:text-red-300">{mutationError}</p>}
       {!TOTAL_BUDGET && <p className="rounded-lg border border-bf-line p-3 text-sm text-bf-muted">No valid project budget is set. Add a project budget to calculate utilization.</p>}
       {/* Page Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="bf-module-header flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <p className="font-data text-[10px] uppercase tracking-[0.16em] text-bf-steel">
             Financial Control
@@ -395,7 +395,7 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
       </section>
 
       {/* Recent Expenses */}
-      <section className="overflow-hidden rounded-xl border border-bf-line bg-bf-concrete-2 shadow-panel">
+      <section className="bf-panel overflow-hidden rounded-xl border border-bf-line bg-bf-concrete-2 shadow-panel">
         <div className="flex flex-col justify-between gap-3 border-b border-bf-line p-6 sm:flex-row sm:items-center">
           <div>
             <h2 className="font-display text-lg font-semibold text-bf-text">

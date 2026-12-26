@@ -145,7 +145,7 @@ export function Topbar({
   // -------------------------------------------------------------------------
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-bf-line bg-bf-concrete-2/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-bf-concrete-2/70 sm:px-6">
+    <header className="bf-topbar sticky top-0 z-30 flex h-[70px] items-center gap-3 border-b border-bf-line bg-bf-concrete-2 px-4 backdrop-blur  sm:px-6">
 
       {/* Mobile Menu Button */}
 
@@ -172,7 +172,7 @@ export function Topbar({
           value={searchTerm}
           onChange={(e) => handleSearchChange(e.target.value)}
           aria-label="Search"
-          className="w-full rounded-lg border border-bf-line bg-white py-2 pl-10 pr-3 text-[13.5px] text-bf-text placeholder:text-bf-muted transition-shadow duration-150 focus:border-bf-steel focus:outline-none focus:ring-2 focus:ring-bf-steel/25 dark:bg-bf-ink-2"
+          className="w-full rounded-lg border border-bf-line bg-bf-concrete py-2.5 pl-10 pr-3 text-[13.5px] text-bf-text placeholder:text-bf-muted transition-shadow duration-150 focus:border-bf-steel focus:outline-none focus:ring-2 focus:ring-bf-steel/25 dark:bg-bf-concrete-2"
         />
 
         {/* Search Results */}
@@ -256,7 +256,7 @@ export function Topbar({
             <LuBell size={18} />
             {notificationCount > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-bf-amber" />}
           </button>
-          {alertsOpen && <div className="absolute right-0 mt-2 w-64 rounded-xl border border-bf-line bg-bf-concrete-2 p-4 shadow-popover">
+          {alertsOpen && <div className="bf-alert-menu absolute right-0 mt-2 w-64 rounded-xl border border-bf-line bg-bf-concrete-2 p-4 shadow-popover">
             <p className="mb-3 text-sm font-semibold text-bf-text">Workspace alerts</p>
             {workspaceLoading || projectsLoading ? <p className="text-xs text-bf-muted">Loading alerts...</p> : workspaceError || projectsError || !profileSettings ? <p className="text-xs text-bf-muted">Alerts are unavailable.</p> : alerts.length ? alerts.map(alert => <button type="button" key={alert.text} onClick={() => { setAlertsOpen(false); navigate(alert.path); }} className="block w-full rounded-lg p-2 text-left text-xs text-bf-text hover:bg-bf-line/40">{alert.text}</button>) : <p className="text-xs text-bf-muted">No active alerts.</p>}
             <button type="button" onClick={() => { setAlertsOpen(false); navigate("/settings"); }} className="mt-3 text-xs font-medium text-bf-steel">Notification preferences</button>
@@ -280,7 +280,7 @@ export function Topbar({
           >
             {/* Avatar */}
 
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-bf-steel font-data text-[11px] font-medium text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-bf-steel font-data text-[11px] font-medium text-white">
               {initials}
             </span>
 
@@ -291,7 +291,7 @@ export function Topbar({
                 {displayName}
               </span>
 
-              <span className="block font-data text-[10.5px] uppercase tracking-wide text-bf-muted">
+              <span className="block text-[11px] text-bf-muted">
                 {displayRole}
               </span>
             </span>
@@ -311,7 +311,7 @@ export function Topbar({
           <div
             role="menu"
             aria-hidden={!profileOpen}
-            className={`absolute right-0 mt-2 w-52 origin-top-right rounded-xl border border-bf-line bg-white p-1.5 shadow-popover transition-all duration-150 ease-swift dark:bg-bf-ink-2 ${
+            className={`absolute right-0 mt-2 w-52 origin-top-right rounded-xl border border-bf-line bg-white p-1.5 shadow-popover transition-all duration-150 ease-swift dark:bg-bf-concrete-2 ${
               profileOpen
                 ? "translate-y-0 scale-100 opacity-100"
                 : "pointer-events-none -translate-y-1 scale-95 opacity-0"
@@ -366,7 +366,7 @@ export function Topbar({
                 aria-modal="true"
                 aria-labelledby="profile-modal-title"
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-md rounded-xl border border-bf-line bg-white p-6 shadow-xl dark:bg-bf-ink-2"
+                className="w-full max-w-md rounded-xl border border-bf-line bg-white p-6 shadow-xl dark:bg-bf-concrete-2"
               >
                 {/* Modal Header */}
 

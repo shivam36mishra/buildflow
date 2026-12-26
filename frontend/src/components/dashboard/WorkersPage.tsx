@@ -30,7 +30,7 @@ const statusConfig: Record<
 > = {
   Active: {
     icon: LuCircleCheck,
-    className: "bg-emerald-500/10 text-emerald-400",
+    className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   },
   "On Leave": {
     icon: LuClock3,
@@ -146,10 +146,10 @@ export default function WorkersPage() {
   if (loading || error) return <WorkspaceDataStatus />;
 
   return (
-    <div className="mx-auto w-full max-w-[1450px] space-y-6">
+    <div className="bf-page-content mx-auto w-full max-w-[1450px] space-y-6">
 
       {/* Page Header */}
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <section className="bf-module-header flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-data text-[10px] uppercase tracking-[0.16em] text-bf-steel">
             Workforce
@@ -447,7 +447,7 @@ export default function WorkersPage() {
       </section>
 
       {/* Workers Table */}
-      <section className="overflow-hidden rounded-xl border border-bf-line bg-bf-concrete-2">
+      <section className="bf-panel overflow-hidden rounded-xl border border-bf-line bg-bf-concrete-2">
 
         {/* Table Header */}
         <div className="flex flex-col gap-1 border-b border-bf-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -552,7 +552,7 @@ export default function WorkersPage() {
                     {/* Attendance */}
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="h-2 w-20 overflow-hidden rounded-full bg-bf-ink-3">
+                        <div className="h-2 w-20 overflow-hidden rounded-full bg-bf-line">
                           <div
                             className="h-full rounded-full bg-bf-steel transition-all"
                             style={{
@@ -653,7 +653,7 @@ function SummaryCard({
   warning?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-bf-line bg-bf-concrete-2 p-5 transition hover:border-bf-steel/40">
+    <div className="bf-metric-card rounded-xl border border-bf-line bg-bf-concrete-2 p-5 transition hover:border-bf-steel/40">
       <div className="flex items-start justify-between">
         <div>
           <p className="font-data text-[10px] uppercase tracking-[0.12em] text-bf-muted">

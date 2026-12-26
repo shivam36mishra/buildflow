@@ -12,3 +12,14 @@
 - Migrated authentication to revocable, HttpOnly JWT cookies and origin-verified JSON requests.
 - Added login/registration/sensitive-operation limits, sanitized error responses, no-store API cache policy and restrictive production CSP.
 - Added configuration validation, root secret exclusions, same-origin deployment support, CSV hardening, and automated security regression checks.
+
+## Frontend refresh
+
+- Introduced an original evergreen/concrete visual identity, responsive public landing page, updated registration and sign-in design, and locally bundled construction photography-style artwork.
+- Restyled dashboard navigation, metrics, data tables, filters, forms, details, settings, profile and reports. Light and dark themes remain tied to account preferences.
+- Added a project health chart and mobile-friendly project summaries based solely on authenticated records. Budget KPI amounts use Indian compact units (Cr/L); exact amounts remain available.
+- Existing authentication, backend endpoints, MongoDB schema, user data, CRUD operations, account settings, and dependency locks are unchanged. New accounts still start empty.
+
+## Password minimum adjustment
+
+- Registration and password change now accept passwords of at least eight Unicode code points, with the existing 72 UTF-8-byte limit. Existing passwords and sessions are unaffected; hashing, rate limits, cookie security and other protections are unchanged. An eight-character minimum is a user-requested trade-off, not current NIST password-only guidance.

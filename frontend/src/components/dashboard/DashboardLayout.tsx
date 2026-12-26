@@ -37,7 +37,7 @@ function DashboardShell({ children, activeNavId, onNavigate }: DashboardLayoutPr
       <Sidebar activeNavId={activeNavId} onNavigate={onNavigate} isMobileOpen={isMobileNavOpen} onMobileClose={() => setMobileNavOpen(false)} />
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <Topbar onMobileMenuToggle={() => setMobileNavOpen(true)} theme={theme} onThemeToggle={onThemeToggle} themeDisabled={themePending || loading || !settings} />
-        <main className="bf-dashboard-main flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="bf-dashboard-main flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {themeError && <p role="alert" className="mb-4 text-sm text-red-600 dark:text-red-300">{themeError}</p>}
           {children}
         </main>

@@ -148,10 +148,10 @@ export default function SchedulePage() {
   if (loading || error) return <WorkspaceDataStatus />;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="bf-page-content mx-auto max-w-7xl space-y-6">
       {!isModalOpen && mutationError && <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-300">{mutationError}</p>}
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="bf-module-header flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <p className="font-data text-xs uppercase tracking-[0.15em] text-bf-steel">
             BuildFlow
@@ -201,7 +201,7 @@ export default function SchedulePage() {
       </div>
 
       {/* Schedule table */}
-      <div className="overflow-hidden rounded-xl border border-bf-line bg-bf-concrete-2 shadow-panel">
+      <div className="bf-panel overflow-hidden rounded-xl border border-bf-line bg-bf-concrete-2 shadow-panel">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bf-line px-5 py-4">
           <div>
             <h2 className="font-display text-lg font-semibold text-bf-text">
@@ -507,7 +507,7 @@ function SummaryCard({
   icon: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-bf-line bg-bf-concrete-2 p-5 shadow-panel">
+    <div className="bf-metric-card rounded-xl border border-bf-line bg-bf-concrete-2 p-5 shadow-panel">
       <div className="flex items-start justify-between">
         <div>
           <p className="font-data text-[10px] uppercase tracking-[0.12em] text-bf-muted">
@@ -521,7 +521,7 @@ function SummaryCard({
           <p className="mt-1 text-xs text-bf-muted">{description}</p>
         </div>
 
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-bf-steel/10 text-bf-steel">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-bf-steel/10 text-bf-steel">
           {icon}
         </div>
       </div>

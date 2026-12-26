@@ -49,14 +49,14 @@ function downloadCSV(filename: string, rows: string[][]) {
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const isGood = status === "On Track" || status === "Completed";
-  const isWarning = status === "At Risk" || status === "In Progress";
+  const isGood = status === "On Track" || status === "Completed" || status === "Paid";
+  const isWarning = status === "At Risk" || status === "In Progress" || status === "Pending";
   const Icon = isGood ? LuCircleCheck : isWarning ? LuTriangleAlert : LuClock3;
   const color = isGood
-    ? "bg-emerald-500/10 text-emerald-500"
+    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
     : isWarning
       ? "bg-bf-amber/10 text-bf-amber"
-      : "bg-red-500/10 text-red-400";
+      : "bg-red-500/10 text-red-700 dark:text-red-300";
 
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${color}`}>
@@ -82,7 +82,7 @@ function MetricCard({
   const accents = {
     blue: "bg-bf-steel/10 text-bf-steel dark:text-bf-steel-light",
     amber: "bg-bf-amber/10 text-bf-amber",
-    green: "bg-emerald-500/10 text-emerald-500",
+    green: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   };
 
   return (
@@ -92,7 +92,7 @@ function MetricCard({
           <p className="font-data text-[10px] uppercase tracking-[0.15em] text-bf-muted">
             {label}
           </p>
-          <p className="mt-3 truncate font-display text-2xl font-semibold tracking-tight text-bf-text sm:text-3xl">
+          <p className="mt-3 break-words font-display text-2xl font-semibold tracking-tight text-bf-text sm:text-3xl">
             {value}
           </p>
           <p className="mt-2 text-xs text-bf-muted">{detail}</p>
@@ -100,9 +100,6 @@ function MetricCard({
         <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${accents[accent]}`}>
           <Icon size={20} />
         </span>
-      </div>
-      <div className="mt-5 h-1 overflow-hidden rounded-full bg-bf-line">
-        <div className={`h-full w-2/3 rounded-full ${accent === "amber" ? "bg-bf-amber" : accent === "green" ? "bg-emerald-500" : "bg-bf-steel"}`} />
       </div>
     </article>
   );
@@ -322,7 +319,7 @@ export default function ReportsPage() {
               </div>
             ))}
             <div className="grid grid-cols-2 gap-3 border-t border-bf-line pt-5">
-              <div className="rounded-xl bg-bf-concrete p-3 dark:bg-bf-ink/50"><p className="text-xs text-bf-muted">Paid expenses</p><p className="mt-1 font-display text-lg font-semibold text-emerald-500">{formatCurrency(paidExpenses)}</p></div>
+              <div className="rounded-xl bg-bf-concrete p-3 dark:bg-bf-ink/50"><p className="text-xs text-bf-muted">Paid expenses</p><p className="mt-1 font-display text-lg font-semibold text-emerald-700 dark:text-emerald-300">{formatCurrency(paidExpenses)}</p></div>
               <div className="rounded-xl bg-bf-concrete p-3 dark:bg-bf-ink/50"><p className="text-xs text-bf-muted">Pending invoices</p><p className="mt-1 font-display text-lg font-semibold text-bf-amber">{formatCurrency(pendingExpenses)}</p></div>
               <div className="rounded-xl bg-bf-concrete p-3 dark:bg-bf-ink/50"><p className="text-xs text-bf-muted">Delayed tasks</p><p className="mt-1 font-display text-lg font-semibold text-bf-text">{delayedTasks}</p></div>
               <div className="rounded-xl bg-bf-concrete p-3 dark:bg-bf-ink/50"><p className="text-xs text-bf-muted">Total workforce</p><p className="mt-1 font-display text-lg font-semibold text-bf-text">{workers.length}</p></div>
@@ -364,7 +361,7 @@ export default function ReportsPage() {
         <SectionHeader title="Schedule performance" description="Task execution records from the Schedule module" />
         <div className="grid gap-3 border-b border-bf-line p-5 sm:grid-cols-3">
           <div className="rounded-xl border border-bf-line bg-bf-concrete p-4 dark:bg-bf-ink/40"><p className="text-xs text-bf-muted">Total tasks</p><p className="mt-2 font-display text-2xl font-semibold text-bf-text">{filteredSchedules.length}</p></div>
-          <div className="rounded-xl border border-bf-line bg-bf-concrete p-4 dark:bg-bf-ink/40"><p className="text-xs text-bf-muted">Completed</p><p className="mt-2 font-display text-2xl font-semibold text-emerald-500">{completedTasks}</p></div>
+          <div className="rounded-xl border border-bf-line bg-bf-concrete p-4 dark:bg-bf-ink/40"><p className="text-xs text-bf-muted">Completed</p><p className="mt-2 font-display text-2xl font-semibold text-emerald-700 dark:text-emerald-300">{completedTasks}</p></div>
           <div className="rounded-xl border border-bf-line bg-bf-concrete p-4 dark:bg-bf-ink/40"><p className="text-xs text-bf-muted">Delayed</p><p className="mt-2 font-display text-2xl font-semibold text-bf-amber">{delayedTasks}</p></div>
         </div>
         <div className="overflow-x-auto"><table className="w-full min-w-[700px]"><thead><tr className="border-b border-bf-line bg-bf-concrete/70 text-left dark:bg-bf-ink/30"><th className="px-5 py-3 font-data text-[10px] uppercase tracking-wider text-bf-muted">Date</th><th className="px-5 py-3 font-data text-[10px] uppercase tracking-wider text-bf-muted">Task</th><th className="px-5 py-3 font-data text-[10px] uppercase tracking-wider text-bf-muted">Project</th><th className="px-5 py-3 font-data text-[10px] uppercase tracking-wider text-bf-muted">Assigned worker</th><th className="px-5 py-3 font-data text-[10px] uppercase tracking-wider text-bf-muted">Status</th></tr></thead>
@@ -374,7 +371,7 @@ export default function ReportsPage() {
 
       <footer className="flex flex-col gap-2 rounded-xl border border-bf-line bg-bf-concrete-2/70 px-4 py-3 text-xs text-bf-muted sm:flex-row sm:items-center sm:justify-between">
         <span className="inline-flex items-center gap-2"><LuWallet size={14} /> Portfolio budget: {formatCurrency(projectBudget)}</span>
-        <span>Report data is read from the current BuildFlow project and browser records.</span>
+        <span>Report data is based on the current authenticated workspace records.</span>
       </footer>
     </div>
   );

@@ -10,3 +10,13 @@ export function parseProjectBudget(budget: string): number {
   const result = value * multiplier;
   return Number.isFinite(result) ? result : 0;
 }
+
+// Concise KPI display; full currency values remain available in the budget
+// detail, project table, reports and tooltip.
+export function formatCompactINR(amount: number): string {
+  const abs = Math.abs(amount);
+  const format = (value: number) => value.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  return abs >= 10_000_000 ? `₹${format(amount / 10_000_000)} Cr`
+    : abs >= 100_000 ? `₹${format(amount / 100_000)} L`
+    : `₹${format(amount)}`;
+}

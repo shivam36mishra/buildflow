@@ -81,17 +81,17 @@ test('complete authenticated workspace API: CRUD, references, reports, settings 
     assert.equal((await raw('GET', '/projects', undefined, 'buildflow_session=' + expired)).status, 401);
   });
   await t.test('registration hashes password, normalizes email, prevents role injection, logout revokes cookie', async () => {
-    const registered = await call('POST', '/auth/register', { name: 'New User', email: ' REGISTERED@example.test ', password: 'NewUserPass123456', role: 'Administrator' }, '', 201);
+    const registered = await call('POST', '/auth/register', { name: 'New User', email: ' REGISTERED@example.test ', password: 'NewUs3r!', role: 'Administrator' }, '', 201);
     assert.equal(registered.user.role, 'Site Manager');
     assert.equal(registered.user.email, 'registered@example.test');
     assert.equal(registered.token, undefined);
     assert.equal(registered.user.password, undefined);
     const stored = userRows.find(u => u.email === 'registered@example.test');
-    assert.notEqual(stored.password, 'NewUserPass123456');
-    assert.equal(await bcrypt.compare('NewUserPass123456', stored.password), true);
-    await call('POST', '/auth/register', { name: 'New User', email: 'registered@example.test', password: 'NewUserPass123456' }, '', 409);
+    assert.notEqual(stored.password, 'NewUs3r!');
+    assert.equal(await bcrypt.compare('NewUs3r!', stored.password), true);
+    await call('POST', '/auth/register', { name: 'New User', email: 'registered@example.test', password: 'NewUs3r!' }, '', 409);
     await call('POST', '/auth/register', { name: 'New User', email: 'other@example.test', password: 'a'.repeat(73) }, '', 400);
-    await call('POST', '/auth/register', { name: 'New User', email: 'other@example.test', password: 'shortpass' }, '', 400);
+    await call('POST', '/auth/register', { name: 'New User', email: 'other@example.test', password: '7short!' }, '', 400);
     assert.equal((await call('GET','/auth/me',undefined, registered.sessionCookie)).user.id, registered.user.id);
     const logout = await call('POST', '/auth/logout', {}, registered.sessionCookie);
     assert.match(logout.setCookie, /Expires=Thu, 01 Jan 1970/i);
@@ -166,12 +166,12 @@ test('complete authenticated workspace API: CRUD, references, reports, settings 
     assert.equal(userRows[0].role, 'Site Manager');
     assert.equal(changed.password, undefined);
     assert.equal((await call('GET', '/settings', undefined, b)).fullName, 'Second');
-    await call('POST', '/settings/password', { currentPassword: 'bad', newPassword: 'NewPass123456789' }, a, 400);
-    await call('POST', '/settings/password', { currentPassword: initialPassword, newPassword: 'shortpass' }, a, 400);
-    await call('POST', '/settings/password', { currentPassword: initialPassword, newPassword: 'NewPass123456789' }, a);
+    await call('POST', '/settings/password', { currentPassword: 'bad', newPassword: 'N3wPass!' }, a, 400);
+    await call('POST', '/settings/password', { currentPassword: initialPassword, newPassword: '7short!' }, a, 400);
+    await call('POST', '/settings/password', { currentPassword: initialPassword, newPassword: 'N3wPass!' }, a);
     await call('GET', '/settings', undefined, a, 401);
     await call('POST', '/auth/login', { email: 'new@example.test', password: initialPassword }, '', 401);
-    const login = await call('POST', '/auth/login', { email: 'new@example.test', password: 'NewPass123456789' }, '');
+    const login = await call('POST', '/auth/login', { email: 'new@example.test', password: 'N3wPass!' }, '');
     assert.equal((await call('GET', '/settings', undefined, login.sessionCookie)).email, 'new@example.test');
   });
   await t.test('production cookie attributes, token rotation, and login throttling', async () => {

@@ -79,7 +79,7 @@ export default function ProjectDetailsPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1450px] space-y-6">
+    <div className="bf-page-content mx-auto w-full max-w-[1450px] space-y-6">
       {/* Back */}
       <button
         type="button"
@@ -91,7 +91,7 @@ export default function ProjectDetailsPage() {
       </button>
 
       {/* Header */}
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <section className="bf-module-header flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-data text-[10px] uppercase tracking-[0.16em] text-bf-steel">
             Project Details
@@ -110,10 +110,10 @@ export default function ProjectDetailsPage() {
         <span
           className={`inline-flex w-fit items-center rounded-full px-3 py-1.5 text-xs font-medium ${
             project.status === "On Track"
-              ? "bg-emerald-500/10 text-emerald-400"
+              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
               : project.status === "At Risk"
                 ? "bg-bf-amber/10 text-bf-amber"
-                : "bg-blue-500/10 text-blue-400"
+                : "bg-blue-500/10 text-blue-700 dark:text-blue-300"
           }`}
         >
           {project.status}
@@ -165,7 +165,7 @@ export default function ProjectDetailsPage() {
           </span>
         </div>
 
-        <div className="mt-5 h-3 overflow-hidden rounded-full bg-bf-ink-3">
+        <div className="mt-5 h-3 overflow-hidden rounded-full bg-bf-line">
           <div
             className="h-full rounded-full bg-bf-steel transition-all"
             style={{ width: `${project.progress}%` }}

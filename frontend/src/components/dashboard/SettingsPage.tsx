@@ -70,7 +70,7 @@ function SettingsEditor({ initial }: { initial: Settings }) {
   const handlePassword = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (passwordBusy) return;
-    if ([...passwords.next].length < 15 || new TextEncoder().encode(passwords.next).length > 72) { setPasswordError("Use at least 15 characters, up to 72 UTF-8 bytes."); return; }
+    if ([...passwords.next].length < 8 || new TextEncoder().encode(passwords.next).length > 72) { setPasswordError("Use at least 8 characters, up to 72 UTF-8 bytes."); return; }
     if (passwords.next !== passwords.confirm) { setPasswordError("New passwords do not match."); return; }
     setPasswordBusy(true); setPasswordError("");
     try {
@@ -89,11 +89,11 @@ function SettingsEditor({ initial }: { initial: Settings }) {
     .toUpperCase();
 
   return (
-    <div className="mx-auto w-full max-w-[1400px]">
+    <div className="bf-page-content mx-auto w-full max-w-[1400px]">
 
       {/* Page Header */}
 
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="bf-module-header mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="font-data text-xs uppercase tracking-[0.18em] text-bf-steel">
             System Control
@@ -123,7 +123,7 @@ function SettingsEditor({ initial }: { initial: Settings }) {
 
         {/* My Profile */}
 
-        <section className="overflow-hidden rounded-2xl border border-bf-line bg-bf-ink-2">
+        <section className="overflow-hidden rounded-2xl border border-bf-line bg-bf-concrete-2">
 
           <div className="border-b border-bf-line px-6 py-5">
             <div className="flex items-center gap-4">
@@ -212,7 +212,7 @@ function SettingsEditor({ initial }: { initial: Settings }) {
 
         <section
           id="account-section"
-          className="scroll-mt-24 overflow-hidden rounded-2xl border border-bf-line bg-bf-ink-2"
+          className="scroll-mt-24 overflow-hidden rounded-2xl border border-bf-line bg-bf-concrete-2"
         >
           <div className="flex items-center gap-4 border-b border-bf-line px-6 py-5">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-bf-steel/15 text-bf-steel">
@@ -247,7 +247,7 @@ function SettingsEditor({ initial }: { initial: Settings }) {
                 onChange={(e) =>
                   updateSetting("fullName", e.target.value)
                 }
-                className="w-full rounded-lg border border-bf-line bg-bf-ink px-4 py-2.5 text-sm text-bf-text outline-none transition focus:border-bf-steel focus:ring-2 focus:ring-bf-steel/20"
+                className="w-full rounded-lg border border-bf-line bg-bf-concrete px-4 py-2.5 text-sm text-bf-text outline-none transition focus:border-bf-steel focus:ring-2 focus:ring-bf-steel/20"
               />
             </div>
 
@@ -266,7 +266,7 @@ function SettingsEditor({ initial }: { initial: Settings }) {
                 onChange={(e) =>
                   updateSetting("email", e.target.value)
                 }
-                className="w-full rounded-lg border border-bf-line bg-bf-ink px-4 py-2.5 text-sm text-bf-text outline-none transition focus:border-bf-steel focus:ring-2 focus:ring-bf-steel/20"
+                className="w-full rounded-lg border border-bf-line bg-bf-concrete px-4 py-2.5 text-sm text-bf-text outline-none transition focus:border-bf-steel focus:ring-2 focus:ring-bf-steel/20"
               />
             </div>
 
@@ -284,7 +284,7 @@ function SettingsEditor({ initial }: { initial: Settings }) {
                 onChange={(e) =>
                   updateSetting("role", e.target.value)
                 }
-                className="w-full rounded-lg border border-bf-line bg-bf-ink px-4 py-2.5 text-sm text-bf-text outline-none transition focus:border-bf-steel focus:ring-2 focus:ring-bf-steel/20"
+                className="w-full rounded-lg border border-bf-line bg-bf-concrete px-4 py-2.5 text-sm text-bf-text outline-none transition focus:border-bf-steel focus:ring-2 focus:ring-bf-steel/20"
               >
                 {!["Site Manager", "Project Manager", "Administrator"].includes(settings.role) && <option value={settings.role}>{settings.role}</option>}
                 <option value="Site Manager">Site Manager</option>
@@ -295,14 +295,14 @@ function SettingsEditor({ initial }: { initial: Settings }) {
 
             {emailChanged && <div>
               <label htmlFor="email-password" className="mb-2 block text-sm font-medium text-bf-text">Current password (required to change email)</label>
-              <input id="email-password" type="password" autoComplete="current-password" value={passwordForEmail} onChange={e => setPasswordForEmail(e.target.value)} className="w-full rounded-lg border border-bf-line bg-bf-ink px-4 py-2.5 text-sm text-bf-text" />
+              <input id="email-password" type="password" autoComplete="current-password" value={passwordForEmail} onChange={e => setPasswordForEmail(e.target.value)} className="w-full rounded-lg border border-bf-line bg-bf-concrete px-4 py-2.5 text-sm text-bf-text" />
             </div>}
           </div>
         </section>
 
         {/* Notifications */}
 
-        <section className="overflow-hidden rounded-2xl border border-bf-line bg-bf-ink-2">
+        <section className="overflow-hidden rounded-2xl border border-bf-line bg-bf-concrete-2">
 
           <div className="flex items-center gap-4 border-b border-bf-line px-6 py-5">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-bf-amber/10 text-bf-amber">
@@ -362,7 +362,7 @@ function SettingsEditor({ initial }: { initial: Settings }) {
 
         {/* Security */}
 
-        <section className="overflow-hidden rounded-2xl border border-bf-line bg-bf-ink-2">
+        <section className="overflow-hidden rounded-2xl border border-bf-line bg-bf-concrete-2">
 
           <div className="flex items-center gap-4 border-b border-bf-line px-6 py-5">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-bf-steel/15 text-bf-steel">
@@ -405,7 +405,7 @@ function SettingsEditor({ initial }: { initial: Settings }) {
 
         {/* Appearance */}
 
-        <section className="overflow-hidden rounded-2xl border border-bf-line bg-bf-ink-2">
+        <section className="overflow-hidden rounded-2xl border border-bf-line bg-bf-concrete-2">
 
           <div className="flex items-center gap-4 border-b border-bf-line px-6 py-5">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-bf-steel/15 text-bf-steel">
@@ -449,7 +449,7 @@ function SettingsEditor({ initial }: { initial: Settings }) {
       {showPasswordModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
 
-          <div className="w-full max-w-md rounded-2xl border border-bf-line bg-bf-ink-2 p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-bf-line bg-bf-concrete-2 p-6 shadow-2xl">
 
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-bf-text">
@@ -467,7 +467,7 @@ function SettingsEditor({ initial }: { initial: Settings }) {
             </div>
 
             <form onSubmit={handlePassword} className="space-y-4">
-              <p className="text-sm text-bf-muted">Changing your password will sign you out. Use a passphrase of at least 15 characters (maximum 72 UTF-8 bytes).</p>
+              <p className="text-sm text-bf-muted">Changing your password will sign you out. Use a passphrase of at least 8 characters (maximum 72 UTF-8 bytes).</p>
               {passwordError && <p role="alert" className="text-sm text-red-600 dark:text-red-300">{passwordError}</p>}
               {([
                 ["current", "Current password", "current-password"],
@@ -475,7 +475,7 @@ function SettingsEditor({ initial }: { initial: Settings }) {
                 ["confirm", "Confirm new password", "new-password"],
               ] as const).map(([key, label, autocomplete]) => <div key={key}>
                 <label htmlFor={key + "-password"} className="mb-2 block text-sm font-medium text-bf-text">{label}</label>
-                <input id={key + "-password"} required type="password" autoComplete={autocomplete} minLength={key === "current" ? undefined : 15} value={passwords[key]} onChange={e => setPasswords(p => ({ ...p, [key]: e.target.value }))} className="w-full rounded-lg border border-bf-line bg-bf-ink px-4 py-2.5 text-sm text-bf-text" />
+                <input id={key + "-password"} required type="password" autoComplete={autocomplete} minLength={key === "current" ? undefined : 8} value={passwords[key]} onChange={e => setPasswords(p => ({ ...p, [key]: e.target.value }))} className="w-full rounded-lg border border-bf-line bg-bf-concrete px-4 py-2.5 text-sm text-bf-text" />
               </div>)}
               <button type="submit" disabled={passwordBusy} className="w-full rounded-lg bg-bf-steel px-4 py-2.5 text-sm font-medium text-white">{passwordBusy ? "Updating..." : "Update Password"}</button>
             </form>

@@ -125,10 +125,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={{ isAuthenticated, isLoading, user, authError, login, register, logout, endSession: endSessionAndNotify }}>
       {isLoading ? (
-        <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
+        <div className="flex min-h-screen items-center justify-center bg-bf-concrete text-bf-text">
           <div className="text-center">
-            <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
-            <p className="text-sm text-slate-400">Loading BuildFlow...</p>
+            <div className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-2 border-bf-steel border-t-transparent" />
+            <p className="text-sm text-bf-muted">Loading BuildFlow...</p>
           </div>
         </div>
       ) : children}

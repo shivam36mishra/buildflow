@@ -8,7 +8,7 @@ Extract this ZIP and open the single **BuildFlow** folder with File → Open Fol
 
 ### 1. Keep your existing database configuration
 
-**Do not delete the currently working BuildFlow folder yet.** Copy its private `backend/.env` to the new BuildFlow's `backend/.env`. Preserve the same MongoDB URI (including database name) to keep all existing data. Keep your previous strong JWT secret, or generate a new one if it is missing or shorter than 32 bytes. The new security update intentionally invalidates all old browser JWTs; you must sign in again using your existing account. New accounts and password changes require at least 15 characters; existing passwords still sign in normally.
+**Do not delete the currently working BuildFlow folder yet.** Copy its private `backend/.env` to the new BuildFlow's `backend/.env`. Preserve the same MongoDB URI (including database name) to keep all existing data. Keep your previous strong JWT secret, or generate a new one if it is missing or shorter than 32 bytes. The new security update intentionally invalidates all old browser JWTs; you must sign in again using your existing account. New accounts and password changes require at least 8 characters; existing passwords still sign in normally.
 
 If you no longer have that file, copy `backend/.env.example` to `backend/.env`, replace the Atlas database username/password with yours (URL encode special characters), and configure a long random JWT secret (generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`). Check Atlas Network Access allows your current IP. Keep the file private.
 
@@ -32,7 +32,7 @@ cd frontend
 npm ci
 npm run dev
 ```
-Open **http://localhost:5173**. Sign in with your existing BuildFlow account. The Vite server proxies /api to port 5000. In development use NODE_ENV=development, PORT=5000, and CLIENT_URL=http://localhost:5173. The development port is intentionally fixed; stop any earlier BuildFlow server if the port is occupied.
+Open **http://localhost:5173** to see the redesigned public landing page. Choose Sign in and use your existing BuildFlow account. A signed-in user goes directly to the dashboard. The Vite server proxies /api to port 5000. In development use NODE_ENV=development, PORT=5000, and CLIENT_URL=http://localhost:5173. The development port is intentionally fixed; stop any earlier BuildFlow server if the port is occupied.
 
 ## Backend integration
 
