@@ -1,0 +1,39 @@
+name: Verify BuildFlow
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+      - name: Install backend
+        run: npm ci
+        working-directory: backend
+      - name: API and security tests
+        run: npm test
+        working-directory: backend
+      - name: Backend dependency audit
+        run: npm audit --audit-level=high
+        working-directory: backend
+      - name: Install frontend
+        run: npm ci
+        working-directory: frontend
+      - name: Type check and production build
+        run: npm run build
+        working-directory: frontend
+      - name: Lint
+        run: npm run lint
+        working-directory: frontend
+      - name: Frontend dependency audit
+        run: npm audit --audit-level=high
+        working-directory: frontend
