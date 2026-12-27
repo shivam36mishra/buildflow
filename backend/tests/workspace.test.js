@@ -126,9 +126,9 @@ test('complete authenticated workspace API: CRUD, references, reports, settings 
     await call('DELETE', '/projects/' + project._id, undefined, a, 409);
   });
   await t.test('expense CRUD and reports reflect real owner-scoped record changes', async () => {
-    await call('POST', '/expenses', { ...expenseData, amount: -1 }, a, 400);
-    expense = await call('POST', '/expenses', expenseData, a, 201);
-    await call('POST', '/expenses', { ...expenseData, amount: 9999 }, b, 201);
+    await call('POST', '/expenses', { ...expenseData, projectId: project._id, amount: -1 }, a, 400);
+    expense = await call('POST', '/expenses', { ...expenseData, projectId: project._id }, a, 201);
+    await call('POST', '/expenses', { ...expenseData, projectId: otherProject._id, amount: 9999 }, b, 201);
     const report = await call('GET', '/reports', undefined, a);
     assert.equal(report.projects.length, 1);
     assert.equal(report.workers[0].name, 'Updated Worker');
@@ -148,8 +148,9 @@ test('complete authenticated workspace API: CRUD, references, reports, settings 
     assert.equal(changed.summary.delayedTasks, 0);
     await call('DELETE', '/schedules/' + schedule.id, undefined, a);
     await call('DELETE', '/workers/' + worker.id, undefined, a);
-    await call('DELETE', '/projects/' + project._id, undefined, a);
+    await call('DELETE', '/projects/' + project._id, undefined, a, 409);
     await call('DELETE', '/expenses/' + expense.id, undefined, a);
+    await call('DELETE', '/projects/' + project._id, undefined, a);
     const empty = await call('GET', '/reports', undefined, a);
     for (const key of ['projects','workers','schedules','expenses']) assert.deepEqual(empty[key], []);
   });

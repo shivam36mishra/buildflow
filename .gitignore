@@ -6,3 +6,9 @@
 *.log
 *.tsbuildinfo
 .DS_Store
+
+# Private encrypted backups and temporary output
+*.bfbak
+*.archive.gz
+*.partial-*
+backups/

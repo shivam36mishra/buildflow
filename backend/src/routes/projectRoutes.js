@@ -2,6 +2,8 @@ import { Router } from 'express';
 import Project from '../models/Project.js';
 import Worker from '../models/Worker.js';
 import Schedule from '../models/Schedule.js';
+import Expense from '../models/Expense.js';
+import { canonicalBudget } from '../services/budget.js';
 import { protect } from '../middleware/auth.js';
 
 const router = Router();
@@ -31,6 +33,10 @@ function validateProject(body, partial = false) {
         return { error: 'Progress must be between 0 and 100.' };
       }
       data[field] = value;
+    } else if (field === 'budget') {
+      const budget = canonicalBudget(value);
+      if (budget === null) return { error: 'Enter a positive budget up to ₹1,00,000 Cr with at most two rupee decimal places.' };
+      data[field] = budget;
     } else if (field === 'status') {
       if (!validStatuses.includes(value)) return { error: 'Invalid project status.' };
       data[field] = value;
@@ -55,7 +61,7 @@ router.param('id', (req, res, next, id) => {
 
 router.get('/', async (req, res, next) => {
   try {
-    res.json(await Project.find({ owner: req.user._id }).sort({ createdAt: -1, _id: -1 }));
+    res.json(await Project.find({ owner: req.user._id }).sort({ createdAt: -1, _id: -1 }).lean());
   } catch (error) {
     next(error);
   }
@@ -104,6 +110,7 @@ router.delete('/:id', async (req, res, next) => {
     if (await Worker.exists(filter) || await Schedule.exists(filter)) {
       return res.status(409).json({ message: 'Delete or reassign the linked workers and schedules before deleting this project.' });
     }
+    if (await Expense.exists(filter)) return res.status(409).json({ message: 'Reassign or delete the linked expenses in Budget before deleting this project.' });
     const project = await Project.findOneAndDelete({
       _id: req.params.id,
       owner: req.user._id,

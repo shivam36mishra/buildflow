@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import type { Project } from "../../types/project";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import {
   LuArrowLeft,
   LuBuilding2,
@@ -15,6 +15,8 @@ import { getProjectById, projectErrorMessage } from "../../services/projectServi
 export default function ProjectDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const backTo = location.state?.from === "reports" ? "/reports" : "/projects";
 
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
@@ -67,11 +69,11 @@ export default function ProjectDetailsPage() {
 
           <button
             type="button"
-            onClick={() => navigate("/projects")}
+            onClick={() => navigate(backTo)}
             className="mt-6 inline-flex items-center gap-2 rounded-lg bg-bf-steel px-4 py-2.5 text-sm font-medium text-white transition hover:bg-bf-steel-light"
           >
             <LuArrowLeft size={16} />
-            Back to Projects
+            {backTo === "/reports" ? "Back to Reports" : "Back to Projects"}
           </button>
         </div>
       </div>
@@ -79,15 +81,15 @@ export default function ProjectDetailsPage() {
   }
 
   return (
-    <div className="bf-page-content mx-auto w-full max-w-[1450px] space-y-6">
+    <div className="bf-page-content bf-page-content mx-auto w-full max-w-[1450px] space-y-6">
       {/* Back */}
       <button
         type="button"
-        onClick={() => navigate("/projects")}
+        onClick={() => navigate(backTo)}
         className="inline-flex items-center gap-2 text-sm font-medium text-bf-muted transition hover:text-bf-text"
       >
         <LuArrowLeft size={16} />
-        Back to Projects
+        {backTo === "/reports" ? "Back to Reports" : "Back to Projects"}
       </button>
 
       {/* Header */}
@@ -112,7 +114,7 @@ export default function ProjectDetailsPage() {
             project.status === "On Track"
               ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
               : project.status === "At Risk"
-                ? "bg-bf-amber/10 text-bf-amber"
+                ? "bg-bf-danger/10 text-bf-danger"
                 : "bg-blue-500/10 text-blue-700 dark:text-blue-300"
           }`}
         >
@@ -147,6 +149,9 @@ export default function ProjectDetailsPage() {
         />
       </section>
 
+      {/* Direct link to the selected project's existing Budget screen. */}
+      <div className="flex justify-end"><Link to={`/budget?project=${project.id}`} className="inline-flex w-fit items-center justify-center gap-2 rounded-lg border border-bf-line bg-bf-concrete-2 px-4 py-2.5 text-sm font-semibold text-bf-steel transition hover:border-bf-steel hover:bg-bf-steel/5"><LuWallet size={16}/> View project budget</Link></div>
+
       {/* Progress */}
       <section className="rounded-xl border border-bf-line bg-bf-concrete-2 p-6">
         <div className="flex items-center justify-between">
@@ -167,7 +172,7 @@ export default function ProjectDetailsPage() {
 
         <div className="mt-5 h-3 overflow-hidden rounded-full bg-bf-line">
           <div
-            className="h-full rounded-full bg-bf-steel transition-all"
+            className="bf-progress-fill h-full rounded-full" data-status={project.status}
             style={{ width: `${project.progress}%` }}
           />
         </div>

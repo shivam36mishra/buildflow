@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { protect } from '../middleware/auth.js';
-import { definitions, validId, validateRecord, validateReferences, listRecords, serializeRecord } from '../services/workspaceRecords.js';
+import { definitions, validId, validateRecord, validateReferences, validateAssignment, listRecords, serializeRecord } from '../services/workspaceRecords.js';
 import Project from '../models/Project.js';
 
 export function createRecordRouter(def) {
@@ -24,6 +24,8 @@ export function createRecordRouter(def) {
       if (error) return res.status(400).json({ message: error });
       const referenceError = await validateReferences(def, data, req.user._id);
       if (referenceError) return res.status(400).json({ message: referenceError });
+      const assignmentError = await validateAssignment(def, data, req.user._id);
+      if (assignmentError) return res.status(400).json({ message: assignmentError });
       const row = await def.model.create({ ...data, owner: req.user._id });
       res.status(201).json(serializeRecord(row, def));
     } catch (error) { next(error); }
@@ -34,6 +36,10 @@ export function createRecordRouter(def) {
       if (error) return res.status(400).json({ message: error });
       const referenceError = await validateReferences(def, data, req.user._id);
       if (referenceError) return res.status(400).json({ message: referenceError });
+      const existing = await def.model.findOne({ _id: req.params.id, owner: req.user._id });
+      if (!existing) return res.status(404).json({ message: def.label + ' not found.' });
+      const assignmentError = await validateAssignment(def, data, req.user._id, existing);
+      if (assignmentError) return res.status(400).json({ message: assignmentError });
       const row = await def.model.findOneAndUpdate({ _id: req.params.id, owner: req.user._id }, { $set: data }, { new: true, runValidators: true });
       if (!row) return res.status(404).json({ message: def.label + ' not found.' });
       res.json(serializeRecord(row, def));
@@ -59,17 +65,19 @@ export const schedulesRouter = createRecordRouter(definitions.schedules);
 export const expensesRouter = createRecordRouter(definitions.expenses);
 
 // Report source: one owner-scoped snapshot, no persisted duplicate report records.
+const sumAmounts = rows => Number(rows.reduce((total, row) => total + BigInt(Math.round(row.amount * 100)), 0n)) / 100;
 export const reportsRouter = Router();
 reportsRouter.use(protect);
 reportsRouter.get('/', async (req, res, next) => {
   try {
     const owner = req.user._id;
     const [projects, workers, schedules, expenses] = await Promise.all([
-      Project.find({ owner }).sort({ createdAt: -1, _id: -1 }).lean(),
+      req.query.scope === "workspace" ? Promise.resolve([]) : Project.find({ owner }).sort({ createdAt: -1, _id: -1 }).lean(),
       listRecords(definitions.workers, owner),
       listRecords(definitions.schedules, owner),
       listRecords(definitions.expenses, owner),
     ]);
+    if (req.query.scope === "workspace") return res.json({ projects: [], workers, schedules, expenses });
     res.json({
       projects: projects.map(({ _id, name, location, progress, budget, timeline, status }) => ({ id: String(_id), name, location, progress, budget, timeline, status })),
       workers, schedules, expenses,
@@ -77,8 +85,8 @@ reportsRouter.get('/', async (req, res, next) => {
         activeProjects: projects.filter(p => p.status !== 'Completed').length,
         activeWorkers: workers.filter(w => w.status === 'Active').length,
         delayedTasks: schedules.filter(s => s.status === 'Delayed').length,
-        paidExpenses: expenses.filter(e => e.status === 'Paid').reduce((total, e) => total + e.amount, 0),
-        pendingInvoices: expenses.filter(e => e.status === 'Pending').reduce((total, e) => total + e.amount, 0),
+        paidExpenses: sumAmounts(expenses.filter(e => e.status === 'Paid')),
+        pendingInvoices: sumAmounts(expenses.filter(e => e.status === 'Pending')),
       },
     });
   } catch (error) { next(error); }

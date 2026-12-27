@@ -5,8 +5,8 @@ import Project from '../models/Project.js';
 
 export const validId = value => typeof value === 'string' && /^[0-9a-f]{24}$/i.test(value);
 const isText = (value, max = 200) => typeof value === 'string' && value.trim().length > 0 && value.trim().length <= max;
-const validDate = value => {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+export const validDate = value => {
+  if (typeof value !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
   const time = new Date(value + 'T00:00:00Z');
   return !Number.isNaN(time.getTime()) && time.toISOString().slice(0, 10) === value;
 };
@@ -40,11 +40,11 @@ export const definitions = {
     model: Expense,
     label: 'Expense',
     fields: {
-      date: validDate, description: isText, category: oneOf(['Materials', 'Labour', 'Equipment', 'Transportation', 'Other']),
+      projectId: validId, date: validDate, description: isText, category: oneOf(['Materials', 'Labour', 'Equipment', 'Transportation', 'Other']),
       amount: value => between(value, 0.01, 1e12) && Math.abs(value * 100 - Math.round(value * 100)) < 0.02,
       status: oneOf(['Paid', 'Pending']),
     },
-    refs: {},
+    refs: { projectId: Project },
   },
 };
 
@@ -72,11 +72,33 @@ export async function validateReferences(def, data, owner) {
   }
 }
 
+export async function validateAssignment(def, data, owner, existing = null) {
+  if (def === definitions.expenses) {
+    const projectId = data.projectId ?? existing?.projectId;
+    if (!projectId || !await Project.exists({ _id: projectId, owner }))
+      return 'Assign this expense to an available project before saving.';
+  }
+  if (def === definitions.schedules) {
+    const merged = {...(existing?.toObject?.() ?? existing ?? {}), ...data};
+    const pairChanged = !existing || String(merged.projectId) !== String(existing.projectId) || String(merged.workerId) !== String(existing.workerId);
+    if ((pairChanged || merged.status !== 'Completed') && !await Worker.exists({ _id: merged.workerId, owner, projectId: merged.projectId }))
+      return 'The selected worker must belong to the selected project.';
+    if (merged.status !== 'Completed') {
+      const slot = { owner, workerId: merged.workerId, date: merged.date, time: merged.time, status: { $ne: 'Completed' } };
+      if (existing) slot._id = { $ne: existing._id };
+      if (await Schedule.exists(slot)) return 'This worker already has a scheduled task at that date and time.';
+    }
+  }
+  if (def === definitions.workers && existing && data.projectId && String(data.projectId) !== String(existing.projectId)) {
+    if (await Schedule.exists({ owner, workerId: existing._id, status: { $ne: 'Completed' } }))
+      return 'Complete or reassign this worker’s active schedules before moving the worker to another project.';
+  }
+}
 export function serializeRecord(row, def) {
   const item = { id: String(row._id) };
   for (const key of Object.keys(def.fields)) {
     const value = row[key];
-    item[key] = key.endsWith('Id') ? String(value?._id ?? value) : value;
+    item[key] = key.endsWith('Id') ? (value == null ? null : String(value?._id ?? value)) : value;
   }
   return item;
 }

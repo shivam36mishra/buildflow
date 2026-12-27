@@ -11,5 +11,14 @@ export function validateEnv(env = process.env) {
     if (env.NODE_ENV === 'production' && url.protocol !== 'https:') throw new Error('Production CLIENT_URL must use HTTPS.');
   }
   if (env.TRUST_PROXY_HOPS !== undefined && !/^[0-9]$/.test(env.TRUST_PROXY_HOPS)) throw new Error('TRUST_PROXY_HOPS must be an integer from 0–9, only for a known proxy.');
+  if (env.TRUST_RENDER_EDGE && (env.TRUST_RENDER_EDGE !== '1' || env.RENDER !== 'true' || env.NODE_ENV !== 'production' || Number(env.TRUST_PROXY_HOPS || 0) > 0))
+    throw new Error('TRUST_RENDER_EDGE requires a public Render production service without untrusted private callers; do not combine it with TRUST_PROXY_HOPS.');
+  if (env.RESEND_API_KEY || env.MAIL_FROM || env.APP_PUBLIC_URL) {
+    if (!env.RESEND_API_KEY || !env.MAIL_FROM || !env.APP_PUBLIC_URL) throw new Error('Configure all three email settings: RESEND_API_KEY, MAIL_FROM, APP_PUBLIC_URL.');
+    let url;
+    try { url = new URL(env.APP_PUBLIC_URL); } catch { throw new Error('APP_PUBLIC_URL must be an exact frontend origin.'); }
+    if (url.origin !== env.APP_PUBLIC_URL || !origins.includes(url.origin) || (env.NODE_ENV === 'production' && url.protocol !== 'https:'))
+      throw new Error('APP_PUBLIC_URL must match an allowed frontend origin and use HTTPS in production.');
+  }
   return port;
 }

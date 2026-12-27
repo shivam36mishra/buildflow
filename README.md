@@ -1,9 +1,10 @@
 # BuildFlow
-website link for use:-  https://buildflow-hlmb.onrender.com
-
-
 
 Construction management application — React, TypeScript, Tailwind CSS, Express, MongoDB Atlas and JWT authentication.
+
+**Latest update:** [Project-wise budget and expense upgrade](docs/PROJECT-BUDGET-UPDATE.md).
+
+**V2 production update:** [V2 design, production fixes, email setup and deployment instructions](docs/PRODUCTION-UPDATE.md) · [Encrypted backups](docs/BACKUP.md).
 
 ## Open in VS Code
 
@@ -15,7 +16,7 @@ Extract this ZIP and open the single **BuildFlow** folder with File → Open Fol
 
 If you no longer have that file, copy `backend/.env.example` to `backend/.env`, replace the Atlas database username/password with yours (URL encode special characters), and configure a long random JWT secret (generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`). Check Atlas Network Access allows your current IP. Keep the file private.
 
-Use Node.js 22.13+ or Node.js 24 LTS. Keep both package-lock.json files and use npm ci to install the audited dependency versions.
+Use Node.js 24 LTS. Keep both package-lock.json files and use npm ci to install the audited dependency versions.
 
 ### 2. Start the backend
 
@@ -45,13 +46,13 @@ Open **http://localhost:5173** to see the redesigned public landing page. Choose
 | Projects | MongoDB project CRUD, search and detail |
 | Workers | MongoDB worker CRUD, owner-scoped project IDs, filters, detail |
 | Schedule | MongoDB task CRUD, real project and worker IDs |
-| Budget | MongoDB workspace expenses CRUD, paid/pending status, categories, portfolio project budget |
+| Budget | MongoDB project-linked expenses CRUD, project selector, paid/pending status, categories and budget utilization |
 | Reports | Authenticated report endpoint reading current MongoDB records, filters and CSV exports |
 | Settings | User name, email, display designation, notification preferences, theme, password change |
 | Profile | The authenticated user's saved profile |
 | Dashboard & topbar | Live database metrics, tasks, expense records, project search, on-screen alerts |
 
-Create a project before creating a worker. Create a worker and a project before scheduling a task. A project or worker with dependent records cannot be deleted until dependencies are deleted/reassigned. This prevents accidental broken assignments in normal single-user CRUD workflows.
+Create a project before creating a worker. Create a worker and a project before scheduling a task. A project or worker with dependent records cannot be deleted until dependencies are deleted/reassigned (including project-linked expenses). This prevents accidental broken assignments in normal single-user CRUD workflows.
 
 ### MongoDB collections
 
@@ -60,7 +61,7 @@ Create a project before creating a worker. Create a worker and a project before 
 - `projects` — projects owned by an account
 - `workers` — workers assigned to a project
 - `schedules` — tasks linked to a project and worker
-- `expenses` — expenses owned by an account
+- `expenses` — expenses owned by an account, linked to a project (historical records may be unassigned)
 
 Collections are created by MongoDB/Mongoose when needed. Reports are generated from these records, not stored as duplicate reports. Settings live inside the user document, not a separate collection.
 
@@ -69,21 +70,21 @@ Collections are created by MongoDB/Mongoose when needed. Reports are generated f
 1. Sign in with your existing account. Check your old MongoDB projects still appear.
 2. Create a project if necessary; add a worker assigned to that project. Open worker details, edit and save; refresh.
 3. Add a schedule with that project and worker. Edit it and change task status. Refresh.
-4. Add an expense, edit amount or category, change Pending to Paid. Refresh.
+4. Choose a project in Budget; add an expense, edit amount/category or project, change Pending to Paid. Refresh. Review any historical Unassigned expenses.
 5. Check the Dashboard and Reports, export the CSV. The totals should reflect your saved records.
 6. Change your name, notification preferences and theme. Refresh and check Profile and topbar. Changing email requires your current password; password changes invalidate existing sessions and require a new sign-in.
 7. In Atlas Data Explorer, refresh the buildflow database and inspect the `workers`, `schedules`, `expenses`, and `users` collections. Do not share screenshots showing private records, hashes or credentials.
-8. Register a separate test account and confirm it cannot see the first account's records. Delete test data when done (schedule before worker/project).
+8. Register a separate test account and confirm it cannot see the first account's records. Delete test data when done (schedule before worker/project, expenses before project).
 9. Sign out, confirm the sign-out prompt, and verify refreshing a protected page redirects to login. Try Remember me in a fresh browser session. Do not share the .env file.
 
 ## Notes and limits
 
 - Existing MongoDB users and projects are preserved when you connect to the same database. Older browser-only data/sample records are not silently imported (to avoid mixing users' data); they remain in browser storage if still present. Recreate any needed records manually.
-- Expenses are workspace-wide, consistent with your existing Budget UI. The total budget is the sum of readable project budgets. Use explicit units (e.g. ₹2.5 Cr, ₹25 lakh, ₹250000). Bare numbers retain the previous crore convention; unsupported formats contribute zero.
+- Budget supports all projects, a specific project, and unassigned historical expenses. Portfolio total budget is the sum of readable project budgets; each project uses its own budget. Historical expenses stay unassigned until edited. Enter a numeric amount and choose Rupees, Lakh or Crore. Existing bare numbers retain the previous crore convention; invalid historical values are flagged and incomplete totals are identified.
 - Reports are derived from an authenticated data snapshot. Date filters apply to expenses and tasks; project/worker summaries are current-state views. Reports are CSV, not a scheduled email.
 - Notification preferences control the in-app alert panel. Email-report preferences are saved, but actual email delivery has not been configured. Site intelligence is based on data summaries, not an external AI model.
 - JWT sessions are now server-revocable, stored in HttpOnly cookies, and expire in 12 hours (session cookie) or seven days (Remember me). The former Bearer token flow is intentionally disabled. Login again after updating.
-- Password reset, email verification, MFA, deployment and distributed rate limiting remain future work. The rate limiter is in-process; multi-instance production deployments require a shared limiter store. Concurrent linked-record deletion/reassignment is not transactionally guaranteed.
+- Password reset and email verification are implemented; configure the private email settings as described in docs/PRODUCTION-UPDATE.md. MFA and distributed rate limiting remain future work. The rate limiter is in-process; multi-instance production deployments require a shared limiter store. Concurrent linked-record deletion/reassignment is not transactionally guaranteed.
 
 See CHECKS.md for verification and docs/API.md for endpoints.
 

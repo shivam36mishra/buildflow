@@ -1,0 +1,67 @@
+"""Local V2 design interaction regression (synthetic test fixture only)."""
+import os
+from playwright.sync_api import sync_playwright, expect
+
+base = "http://localhost:5000"
+with sync_playwright() as p:
+    browser = p.chromium.launch(executable_path=os.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE") or None, headless=True)
+    ctx = browser.new_context(viewport={"width":1440,"height":900})
+    page = ctx.new_page()
+    page.set_default_timeout(15000)
+    page.goto(base + "/login")
+    page.locator("#login-email").fill("first@example.test")
+    page.locator("#login-password").fill("TestingPass123")
+    page.locator("form").get_by_role("button",name="Sign In",exact=True).click()
+    page.wait_for_url("**/dashboard")
+    expect(page.get_by_text("Active Projects",exact=True)).to_be_visible()
+    headers = {"Origin":base,"X-BuildFlow-Request":"1"}
+    for name,progress,status,amount in [("Green Valley Residency",78,"On Track","₹2.4 Cr"),("Metro Heights",61,"At Risk","₹1.8 Cr"),("Tech Park Phase II",100,"Completed","₹3.2 Cr")]:
+        response=ctx.request.post(base+"/api/projects",data={"name":name,"location":"Delhi NCR","progress":progress,"budget":amount,"timeline":"2027","status":status},headers=headers)
+        assert response.status==201, response.text()
+    page.reload()
+    expect(page.get_by_text("Metro Heights",exact=True).first).to_be_visible()
+    page.get_by_role("button",name="Toggle theme").click()
+    expect(page.locator("html")).to_have_class("dark")
+    page.wait_for_timeout(400)
+    screenshots=os.getenv("BF_SCREENSHOTS_DIR")
+    if screenshots: page.screenshot(path=screenshots+"/dashboard.png")
+    page.get_by_role("link",name="Projects",exact=True).click()
+    expect(page.get_by_role("heading",name="Projects",exact=True)).to_be_visible()
+    risk=page.get_by_role("row").filter(has_text="Metro Heights").get_by_text("At Risk",exact=True)
+    expect(risk).to_have_css("color","rgb(255, 126, 137)")
+    card=page.locator('.bf-metric-card[data-tone="risk"]').first
+    card.hover()
+    page.wait_for_timeout(300)
+    assert card.evaluate("(x)=>getComputedStyle(x).transform")!="none"
+    page.mouse.move(1200,80)
+    if screenshots: page.screenshot(path=screenshots+"/projects.png")
+    page.get_by_role("button",name="New Project").click()
+    expect(page.locator("#project-budget")).to_have_attribute("type","number")
+    page.locator("#project-budget").fill("25")
+    page.get_by_label("Budget unit").select_option(label="Lakh")
+    expect(page.get_by_text("Total budget: ₹25,00,000",exact=True)).to_be_visible()
+    if screenshots: page.screenshot(path=screenshots+"/modal.png")
+    page.get_by_role("button",name="Cancel",exact=True).click()
+    page.get_by_role("link",name="Reports",exact=True).click()
+    expect(page.get_by_role("heading",name="Reports & analytics")).to_be_visible()
+    expect(page.get_by_text("Green Valley Residency",exact=True).first).to_be_visible()
+    page.wait_for_timeout(450)
+    if screenshots: page.screenshot(path=screenshots+"/reports.png",full_page=True)
+    page.get_by_role("row").filter(has_text="Metro Heights").click()
+    page.wait_for_url("**/projects/*")
+    expect(page.get_by_role("heading",name="Metro Heights")).to_be_visible()
+    page.set_viewport_size({"width":390,"height":844})
+    for route in ["dashboard","projects","workers","schedule","budget","reports","settings","profile"]:
+        page.goto(base+"/"+route)
+        expect(page.locator("main")).to_be_visible()
+        page.wait_for_timeout(250)
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2"),route
+        assert page.locator("html").evaluate("(x)=>x.classList.contains('dark')")
+        if screenshots and route=="projects": page.screenshot(path=screenshots+"/mobile-projects.png")
+    page.goto(base+"/forgot-password")
+    expect(page.get_by_role("heading",name="Reset your password")).to_be_visible()
+    page.locator("#recovery-email").fill("first@example.test")
+    page.get_by_role("button",name="Send reset link").click()
+    expect(page.get_by_role("alert")).to_contain_text("Email recovery is not configured")
+    browser.close()
+    print("PASS: V2 dark palette and red risk, hover motion, numeric budget preview, clickable reports, dark mobile layouts and recovery configuration message")

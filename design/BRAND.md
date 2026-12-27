@@ -1,0 +1,2 @@
+# BuildFlow identity
+The new original mark is a geometric flowing B: layered building forms and a rising structural corner, enclosed in a dark rounded square. Mint and blue reference the revised dark UI; the dark background keeps the mark consistent in light and dark environments. The vector source is frontend/public/icons/brand-mark.svg and is used across the web interface. The favicon and PNG sizes in frontend/public/icons are the matching PWA/browser assets. The maskable icon uses a larger safe-area margin. No third-party trademark or logo asset was copied.

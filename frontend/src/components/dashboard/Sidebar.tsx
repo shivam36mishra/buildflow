@@ -62,7 +62,7 @@ export function Sidebar({
       <aside
         ref={panelRef}
         aria-label="Primary navigation"
-        className={`bf-sidebar fixed inset-y-0 left-0 z-50 flex h-dvh w-[238px] shrink-0 flex-col bg-bf-ink transition-transform duration-300 ease-swift md:sticky md:top-0 md:translate-x-0 ${
+        className={`bf-sidebar fixed inset-y-0 left-0 z-50 flex h-dvh w-[232px] shrink-0 flex-col bg-bf-ink transition-transform duration-300 ease-swift md:sticky md:top-0 md:translate-x-0 ${
           isMobileOpen
             ? "translate-x-0"
             : "-translate-x-full"
@@ -159,7 +159,7 @@ function NavRow({
     <li className="relative">
       {/* Active indicator */}
       <span
-        className={`absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-bf-amber transition-all duration-200 ease-swift ${
+        className={`absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-bf-steel transition-all duration-200 ease-swift ${
           isActive ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -178,7 +178,7 @@ function NavRow({
           size={18}
           className={`shrink-0 transition-colors duration-150 ${
             isActive
-              ? "text-bf-amber"
+              ? "text-bf-steel"
               : "text-white/45 group-hover:text-bf-steel-light"
           }`}
         />

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import {
   LuBell,
+  LuRefreshCw,
   LuChevronDown,
   LuLogOut,
   LuMenu,
@@ -21,7 +22,8 @@ import { useProjects } from "../../context/ProjectsContext";
 import { useAccount } from "../../context/AccountContext";
 import { useAuth } from "../../context/AuthContext";
 import { useWorkspace } from "../../context/WorkspaceContext";
-import { parseProjectBudget } from "../../utils/budget";
+import { portfolioBudget } from "../../utils/budget";
+import { projectFinancials, sumAmounts } from "../../utils/expenses";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -49,11 +51,11 @@ export function Topbar({
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileDetailsOpen, setProfileDetailsOpen] = useState(false);
 
-  const { settings: profileSettings } = useAccount();
+  const { settings: profileSettings, reload: reloadAccount } = useAccount();
   const { user } = useAuth();
   const displayName = profileSettings?.fullName || user?.name || "Account";
   const displayRole = profileSettings?.role || user?.role || "Member";
-  const { schedules, expenses, loading: workspaceLoading, error: workspaceError } = useWorkspace();
+  const { schedules, expenses, loading: workspaceLoading, error: workspaceError, reload: reloadWorkspace } = useWorkspace();
   const [alertsOpen, setAlertsOpen] = useState(false);
   const alertRef = useRef<HTMLDivElement>(null);
   useClickOutside(alertRef, () => setAlertsOpen(false), alertsOpen);
@@ -66,7 +68,7 @@ export function Topbar({
 
   const [searchTerm, setSearchTerm] = useState("");
 
-  const { projects, loading: projectsLoading, error: projectsError } = useProjects();
+  const { projects, loading: projectsLoading, error: projectsError, reload: reloadProjects } = useProjects();
 
   const alerts: { text: string; path: string }[] = [];
   if (profileSettings && !projectsLoading && !projectsError && !workspaceLoading && !workspaceError) {
@@ -77,10 +79,18 @@ export function Topbar({
     const end = new Date(now); end.setDate(now.getDate() + 7); end.setHours(23, 59, 59, 999);
     const today = new Date(now); today.setHours(0, 0, 0, 0);
     const upcoming = schedules.filter(s => s.status !== "Completed" && new Date(s.date + "T00:00:00") >= today && new Date(s.date + "T00:00:00") <= end).length;
-    const budget = projects.reduce((n,p) => n + parseProjectBudget(p.budget), 0);
+    const {total: budget, invalid} = portfolioBudget(projects);
     if (profileSettings.projectUpdates && risk) alerts.push({ text: risk + " at-risk project(s)", path: "/projects" });
     if (profileSettings.budgetAlerts && pending) alerts.push({ text: pending + " pending expense(s)", path: "/budget" });
-    if (profileSettings.budgetAlerts && budget > 0 && expenses.reduce((n,e)=>n+e.amount,0) > budget) alerts.push({ text: "Total committed expenses exceed the budget", path: "/budget" });
+    if (profileSettings.budgetAlerts && invalid === 0 && budget > 0 && sumAmounts(expenses) > budget) alerts.push({ text: "Total committed expenses exceed the budget", path: "/budget" });
+    if (profileSettings.budgetAlerts) {
+      const finances = projectFinancials(projects, expenses);
+      for (const project of projects) {
+        const financial = finances.get(project.id);
+        if (financial && financial.remaining !== null && financial.remaining < 0)
+          alerts.push({ text: project.name + " exceeds its budget", path: `/budget?project=${project.id}` });
+      }
+    }
     if (profileSettings.scheduleAlerts && delayed) alerts.push({ text: delayed + " delayed task(s)", path: "/schedule" });
     if (profileSettings.scheduleAlerts && upcoming) alerts.push({ text: upcoming + " task(s) due in the next 7 days", path: "/schedule" });
   }
@@ -221,6 +231,7 @@ export function Topbar({
 
       <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
 
+        <button type="button" aria-label="Refresh workspace" title="Refresh workspace" disabled={projectsLoading || workspaceLoading} onClick={()=>{reloadProjects();reloadWorkspace();reloadAccount();}} className="hidden md:inline-flex items-center justify-center rounded-lg p-2 text-bf-muted hover:bg-bf-concrete hover:text-bf-steel disabled:opacity-40"><LuRefreshCw size={17}/></button>
         {/* Theme Toggle */}
 
         <button
@@ -254,11 +265,11 @@ export function Topbar({
         <div ref={alertRef} className="relative">
           <button type="button" onClick={() => setAlertsOpen(v => !v)} aria-expanded={alertsOpen} aria-label={`Notifications, ${notificationCount} active alerts`} className="relative flex h-9 w-9 items-center justify-center rounded-md text-bf-muted hover:bg-bf-line/60 hover:text-bf-text">
             <LuBell size={18} />
-            {notificationCount > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-bf-amber" />}
+            {notificationCount > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-bf-danger" />}
           </button>
           {alertsOpen && <div className="bf-alert-menu absolute right-0 mt-2 w-64 rounded-xl border border-bf-line bg-bf-concrete-2 p-4 shadow-popover">
             <p className="mb-3 text-sm font-semibold text-bf-text">Workspace alerts</p>
-            {workspaceLoading || projectsLoading ? <p className="text-xs text-bf-muted">Loading alerts...</p> : workspaceError || projectsError || !profileSettings ? <p className="text-xs text-bf-muted">Alerts are unavailable.</p> : alerts.length ? alerts.map(alert => <button type="button" key={alert.text} onClick={() => { setAlertsOpen(false); navigate(alert.path); }} className="block w-full rounded-lg p-2 text-left text-xs text-bf-text hover:bg-bf-line/40">{alert.text}</button>) : <p className="text-xs text-bf-muted">No active alerts.</p>}
+            {workspaceLoading || projectsLoading ? <p className="text-xs text-bf-muted">Loading alerts...</p> : workspaceError || projectsError || !profileSettings ? <p className="text-xs text-bf-muted">Alerts are unavailable.</p> : alerts.length ? alerts.map(alert => <button type="button" key={alert.path + ":" + alert.text} onClick={() => { setAlertsOpen(false); navigate(alert.path); }} className="block w-full rounded-lg p-2 text-left text-xs text-bf-text hover:bg-bf-line/40">{alert.text}</button>) : <p className="text-xs text-bf-muted">No active alerts.</p>}
             <button type="button" onClick={() => { setAlertsOpen(false); navigate("/settings"); }} className="mt-3 text-xs font-medium text-bf-steel">Notification preferences</button>
           </div>}
         </div>

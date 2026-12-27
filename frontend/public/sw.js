@@ -7,17 +7,17 @@ const offlinePage = `<!doctype html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#235b4c">
+  <meta name="theme-color" content="#101720">
   <title>BuildFlow — Offline</title>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; background: #f3f5f0; color: #202b25; }
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
     main { box-sizing: border-box; width: 100%; max-width: 420px; padding: 32px; background: #fff; border: 1px solid #dde4dc; border-radius: 16px; }
-    .brand { font-size: 21px; font-weight: 700; color: #235b4c; }
+    .brand { font-size: 21px; font-weight: 700; color: #286c56; }
     h1 { font-size: 26px; line-height: 1.2; margin: 24px 0 12px; }
     p { font-size: 15px; line-height: 1.6; color: #65736a; }
-    a { display: inline-block; margin-top: 12px; padding: 12px 18px; border-radius: 8px; color: white; background: #235b4c; font-weight: 600; text-decoration: none; }
-    a:focus-visible { outline: 2px solid #235b4c; outline-offset: 4px; }
+    a { display: inline-block; margin-top: 12px; padding: 12px 18px; border-radius: 8px; color: white; background: #286c56; font-weight: 600; text-decoration: none; }
+    a:focus-visible { outline: 2px solid #286c56; outline-offset: 4px; }
   </style>
 </head>
 <body>

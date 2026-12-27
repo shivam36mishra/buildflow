@@ -1,194 +1,34 @@
-
-import {
-  BrowserRouter,
-  Navigate,
-  Route,
-  Routes,
-  useNavigate,
-} from "react-router-dom";
-
-import type { ReactNode } from "react";
-import { useState } from "react";
-import ProfilePage from "../components/dashboard/ProfilePage";  //for profile section  
-
+import { BrowserRouter, Navigate, Route, Routes, Outlet, useNavigate, useLocation } from "react-router-dom";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { DashboardLayout } from "../components/dashboard/DashboardLayout";
-import DashboardHome from "../components/dashboard/DashboardHome";
-import ProjectsPage from "../components/dashboard/ProjectsPage";
-import ProjectDetailsPage from "../components/dashboard/ProjectDetailsPage";
-import WorkersPage from "../components/dashboard/WorkersPage";
-import WorkerDetailsPage from "../components/dashboard/WorkerDetailsPage";
-import SchedulePage from "../components/dashboard/SchedulePage";
-import BudgetPage from "../components/dashboard/BudgetPage";
-import ReportsPage from "../components/dashboard/ReportsPage";
-import SettingsPage from "../components/dashboard/SettingsPage";
-
-import LoginPage from "../components/auth/LoginPage";
-import LandingPage from "../pages/LandingPage";
 import { useAuth } from "../context/AuthContext";
-
-// Settings Route
-function SettingsPageRoute() {
-  const navigate = useNavigate();
-
-  return (
-    <DashboardLayout
-      activeNavId="settings"
-      onNavigate={(id) => navigate(`/${id}`)}
-    >
-      <SettingsPage />
-    </DashboardLayout>
-  );
+const LandingPage = lazy(() => import("../pages/LandingPage"));
+const LoginPage = lazy(() => import("../components/auth/LoginPage"));
+const AccountActionPage = lazy(() => import("../components/auth/AccountActionPage"));
+const DashboardHome = lazy(() => import("../components/dashboard/DashboardHome"));
+const ProjectsPage = lazy(() => import("../components/dashboard/ProjectsPage"));
+const ProjectDetailsPage = lazy(() => import("../components/dashboard/ProjectDetailsPage"));
+const WorkersPage = lazy(() => import("../components/dashboard/WorkersPage"));
+const WorkerDetailsPage = lazy(() => import("../components/dashboard/WorkerDetailsPage"));
+const SchedulePage = lazy(() => import("../components/dashboard/SchedulePage"));
+const BudgetPage = lazy(() => import("../components/dashboard/BudgetPage"));
+const ReportsPage = lazy(() => import("../components/dashboard/ReportsPage"));
+const SettingsPage = lazy(() => import("../components/dashboard/SettingsPage"));
+const ProfilePage = lazy(() => import("../components/dashboard/ProfilePage"));
+function LoadingPage(){return <div role="status" className="rounded-xl border border-bf-line bg-bf-concrete-2 p-8 text-center text-sm text-bf-muted">Loading BuildFlow...</div>;}
+function PublicRoute({children}:{children: ReactNode}) {
+  return useAuth().isAuthenticated ? <Navigate to="/dashboard" replace/> : <>{children}</>;
 }
-
-// Reports Route
-function ReportsPageRoute() {
-  const navigate = useNavigate();
-
-  return (
-    <DashboardLayout
-      activeNavId="reports"
-      onNavigate={(id) => navigate(`/${id}`)}
-    >
-      <ReportsPage />
-    </DashboardLayout>
-  );
+function LoginPageRoute(){
+  const navigate=useNavigate();
+  return <PublicRoute><LoginPage onLogin={()=>navigate("/dashboard",{replace:true})}/></PublicRoute>;
 }
-
-// Budget Route
-function BudgetRoute() {
-  const navigate = useNavigate();
-
-  return (
-    <DashboardLayout
-      activeNavId="budget"
-      onNavigate={(id) => navigate(`/${id}`)}
-    >
-      <BudgetPage />
-    </DashboardLayout>
-  );
+function ProtectedWorkspace(){
+  const {isAuthenticated,user}=useAuth();
+  const {pathname}=useLocation();
+  if(!isAuthenticated)return <Navigate to="/login" replace/>;
+  return <DashboardLayout key={user?.id} activeNavId={pathname.split("/")[1]==="profile"?"dashboard":pathname.split("/")[1]}><Suspense fallback={<LoadingPage/>}><Outlet/></Suspense></DashboardLayout>;
 }
-
-// Schedule Route
-function SchedulePageRoute() {
-  const navigate = useNavigate();
-
-  return (
-    <DashboardLayout
-      activeNavId="schedule"
-      onNavigate={(id) => navigate(`/${id}`)}
-    >
-      <SchedulePage />
-    </DashboardLayout>
-  );
-}
-
-// Workers Route
-function WorkersPageRoute() {
-  const navigate = useNavigate();
-
-  return (
-    <DashboardLayout
-      activeNavId="workers"
-      onNavigate={(id) => navigate(`/${id}`)}
-    >
-      <WorkersPage />
-    </DashboardLayout>
-  );
-}
-
-// Worker Details Route
-function WorkerDetailsPageRoute() {
-  const navigate = useNavigate();
-
-  return (
-    <DashboardLayout
-      activeNavId="workers"
-      onNavigate={(id) => navigate(`/${id}`)}
-    >
-      <WorkerDetailsPage />
-    </DashboardLayout>
-  );
-}
-
-// Dashboard Route
-function DashboardPage() {
-  const navigate = useNavigate();
-
-  return (
-    <DashboardLayout
-      activeNavId="dashboard"
-      onNavigate={(id) => navigate(`/${id}`)}
-    >
-      <DashboardHome />
-    </DashboardLayout>
-  );
-}
-
-// Projects Route
-function ProjectsPageRoute() {
-  const navigate = useNavigate();
-
-  return (
-    <DashboardLayout
-      activeNavId="projects"
-      onNavigate={(id) => navigate(`/${id}`)}
-    >
-      <ProjectsPage />
-    </DashboardLayout>
-  );
-}
-
-// Protected Route
-function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useAuth();
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-
-  return <>{children}</>;
-}
-
-// Public Route
-function PublicRoute({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useAuth();
-
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  return <>{children}</>;
-}
-
-// Login Route
-function LoginPageRoute() {
-  const navigate = useNavigate();
-
-  return (
-    <PublicRoute>
-      <LoginPage
-        onLogin={() => navigate("/dashboard", { replace: true })}
-      />
-    </PublicRoute>
-  );
-}
-
-
-
-function ProfilePageRoute() {             /// profile vale section ka ha ye
-  const navigate = useNavigate();
-
-  return (
-    <DashboardLayout
-      activeNavId="dashboard"
-      onNavigate={(id) => navigate(`/${id}`)}
-    >
-      <ProfilePage />
-    </DashboardLayout>
-  );
-}
-
-// Logout Route
 function LogoutRoute() {
   const { logout, authError, isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -215,131 +55,27 @@ function LogoutRoute() {
   );
 }
 
-// Main App Routes
-export default function AppRoutes() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<PublicRoute><LandingPage /></PublicRoute>} />
-        {/* Dashboard */}
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>
-          }
-        />
 
-        {/* Projects */}
-        <Route
-          path="/projects"
-          element={
-            <ProtectedRoute>
-              <ProjectsPageRoute />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/projects/:id"
-          element={
-            <ProtectedRoute>
-              <DashboardLayout
-                activeNavId="projects"
-              >
-                <ProjectDetailsPage />
-              </DashboardLayout>
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Workers */}
-        <Route
-          path="/workers"
-          element={
-            <ProtectedRoute>
-              <WorkersPageRoute />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/workers/:id"
-          element={
-            <ProtectedRoute>
-              <WorkerDetailsPageRoute />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Schedule */}
-        <Route
-          path="/schedule"
-          element={
-            <ProtectedRoute>
-              <SchedulePageRoute />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Budget */}
-        <Route
-          path="/budget"
-          element={
-            <ProtectedRoute>
-              <BudgetRoute />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Reports */}
-        <Route
-          path="/reports"
-          element={
-            <ProtectedRoute>
-              <ReportsPageRoute />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Settings */}
-        <Route
-          path="/settings"
-          element={
-            <ProtectedRoute>
-              <SettingsPageRoute />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Login */}
-        <Route
-          path="/login"
-          element={<LoginPageRoute />}
-        />
-
-        {/* Logout */}
-        <Route
-          path="/logout"
-          element={<LogoutRoute />}
-        />
-
-        <Route        // for profile section
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <ProfilePageRoute />
-            </ProtectedRoute>
-         }
-        />
-
-        {/* Unknown Routes */}
-        <Route
-          path="*"
-          element={<Navigate to="/dashboard" replace />}
-        />
-      </Routes>
-    </BrowserRouter>
-  );
+export default function AppRoutes(){
+  return <BrowserRouter><Suspense fallback={<LoadingPage/>}><Routes>
+    <Route path="/" element={<PublicRoute><LandingPage/></PublicRoute>}/>
+    <Route path="/login" element={<LoginPageRoute/>}/>
+    <Route path="/forgot-password" element={<AccountActionPage key="forgot" mode="forgot"/>}/>
+    <Route path="/reset-password" element={<AccountActionPage key="reset" mode="reset"/>}/>
+    <Route path="/verify-email" element={<AccountActionPage key="verify" mode="verify"/>}/>
+    <Route path="/logout" element={<LogoutRoute/>}/>
+    <Route element={<ProtectedWorkspace/>}>
+      <Route path="/dashboard" element={<DashboardHome/>}/>
+      <Route path="/projects" element={<ProjectsPage/>}/>
+      <Route path="/projects/:id" element={<ProjectDetailsPage/>}/>
+      <Route path="/workers" element={<WorkersPage/>}/>
+      <Route path="/workers/:id" element={<WorkerDetailsPage/>}/>
+      <Route path="/schedule" element={<SchedulePage/>}/>
+      <Route path="/budget" element={<BudgetPage/>}/>
+      <Route path="/reports" element={<ReportsPage/>}/>
+      <Route path="/settings" element={<SettingsPage/>}/>
+      <Route path="/profile" element={<ProfilePage/>}/>
+    </Route>
+    <Route path="*" element={<Navigate to="/dashboard" replace/>}/>
+  </Routes></Suspense></BrowserRouter>;
 }

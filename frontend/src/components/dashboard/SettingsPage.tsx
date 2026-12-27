@@ -1,4 +1,5 @@
 
+import api from "../../services/api";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -33,6 +34,15 @@ function SettingsEditor({ initial }: { initial: Settings }) {
   const [settings, setSettings] = useState<Settings>(initial);
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [mailStatus,setMailStatus] = useState("");
+  const [mailBusy,setMailBusy] = useState(false);
+  const [mailError,setMailError] = useState(false);
+  const resendVerification = async () => {
+    if(mailBusy)return;setMailBusy(true);setMailStatus("");setMailError(false);
+    try{const result=await api.post("/auth/verification/resend",{});setMailStatus(result.data.message);}
+    catch(cause){setMailError(true);setMailStatus(requestErrorMessage(cause));}
+    finally{setMailBusy(false);}
+  };
   const [passwordForEmail, setPasswordForEmail] = useState("");
   const [passwords, setPasswords] = useState({ current: "", next: "", confirm: "" });
   const [passwordError, setPasswordError] = useState("");
@@ -59,7 +69,7 @@ function SettingsEditor({ initial }: { initial: Settings }) {
     try {
       const { fullName, email, role, projectUpdates, budgetAlerts, scheduleAlerts, emailReports } = settings;
       const updated = await save({ fullName, email, role, projectUpdates, budgetAlerts, scheduleAlerts, emailReports, ...(emailChanged ? { currentPassword: passwordForEmail } : {}) });
-      setSettings(updated); setPasswordForEmail(""); setSaved(true);
+      setSettings(updated); setPasswordForEmail(""); setSaved(true); setMailStatus("");
     } catch (cause) { setSaveError(requestErrorMessage(cause)); }
     finally { setBusy(false); }
   };
@@ -174,6 +184,11 @@ function SettingsEditor({ initial }: { initial: Settings }) {
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                   Active Account
                 </span>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className={`rounded-md px-2.5 py-1 text-xs font-medium ${persisted?.emailVerified ? "bg-bf-steel/10 text-bf-steel" : "bg-bf-line text-bf-muted"}`}>{persisted?.emailVerified ? "Email verified" : "Email not verified"}</span>
+                  {!persisted?.emailVerified && <button type="button" disabled={mailBusy} onClick={resendVerification} className="text-xs font-semibold text-bf-steel hover:underline">{mailBusy?"Sending…":"Send verification email"}</button>}
+                </div>
+                {mailStatus && <p className={`mt-2 text-xs ${mailError?"text-bf-danger":"text-bf-muted"}`} role={mailError?"alert":"status"}>{mailStatus}</p>}
               </div>
             </div>
 

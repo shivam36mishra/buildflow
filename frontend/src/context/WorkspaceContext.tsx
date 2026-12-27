@@ -61,7 +61,7 @@ function useWorkspaceState() {
     await expenseApi.remove(id);
     setSnapshot(s => ({ ...s, expenses: s.expenses.filter(w => w.id !== id) }));
   };
-  return { workers, schedules, expenses: snapshot.expenses, reportProjects: snapshot.projects, loading, error, reload, createWorker, updateWorker, deleteWorker, createSchedule, updateSchedule, deleteSchedule, createExpense, updateExpense, deleteExpense };
+  return { workers, schedules, expenses: snapshot.expenses, loading, error, reload, createWorker, updateWorker, deleteWorker, createSchedule, updateSchedule, deleteSchedule, createExpense, updateExpense, deleteExpense };
 }
 const WorkspaceContext = createContext<ReturnType<typeof useWorkspaceState> | undefined>(undefined);
 export function WorkspaceProvider({ children }: { children: ReactNode }) {

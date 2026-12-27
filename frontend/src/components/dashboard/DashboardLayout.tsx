@@ -13,10 +13,11 @@ export interface DashboardLayoutProps {
   onNavigate?: (id: string) => void;
 }
 export function DashboardLayout(props: DashboardLayoutProps) {
-  const location = useLocation();
-  return <AccountProvider><ProjectsProvider key={location.pathname}><WorkspaceProvider><DashboardShell {...props} /></WorkspaceProvider></ProjectsProvider></AccountProvider>;
+  return <AccountProvider><ProjectsProvider><WorkspaceProvider><DashboardShell {...props} /></WorkspaceProvider></ProjectsProvider></AccountProvider>;
 }
 function DashboardShell({ children, activeNavId, onNavigate }: DashboardLayoutProps) {
+  const location = useLocation();
+  useEffect(()=>{window.scrollTo({top:0,behavior:"instant"});setMobileNavOpen(false);},[location.pathname]);
   const [isMobileNavOpen, setMobileNavOpen] = useState(false);
   const { settings, save, loading } = useAccount();
   const [themePending, setThemePending] = useState(false);

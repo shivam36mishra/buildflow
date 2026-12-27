@@ -14,13 +14,15 @@ export interface ScheduleItem extends ScheduleRecord { project: string; worker: 
 export type ExpenseStatus = "Paid" | "Pending";
 export type ExpenseCategory = "Materials" | "Labour" | "Equipment" | "Transportation" | "Other";
 export interface ExpenseInput {
+  projectId: string;
   date: string;
   description: string;
   category: ExpenseCategory;
   amount: number;
   status: ExpenseStatus;
 }
-export interface Expense extends ExpenseInput { id: string }
+// Null only for historical expenses that have not been allocated yet.
+export interface Expense extends Omit<ExpenseInput, "projectId"> { id: string; projectId: string | null }
 export interface WorkspaceSnapshot {
   projects: Project[];
   workers: WorkerRecord[];
@@ -37,4 +39,5 @@ export interface Settings {
   scheduleAlerts: boolean;
   emailReports: boolean;
   createdAt?: string;
+  emailVerified?: boolean;
 }

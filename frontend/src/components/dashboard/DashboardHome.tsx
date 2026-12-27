@@ -1,3 +1,4 @@
+import { ProjectHealth } from "./ProjectHealth";
 
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
@@ -24,12 +25,14 @@ interface StatCardProps {
   icon: React.ElementType;
   warning?: boolean;
   fullValue?: string;
+  tone?: string; filter?: string;
 }
 
 import { useWorkspace, WorkspaceDataStatus } from "../../context/WorkspaceContext";
 import { useAccount } from "../../context/AccountContext";
 import { useAuth } from "../../context/AuthContext";
-import { formatCompactINR, parseProjectBudget } from "../../utils/budget";
+import { formatCompactINR, portfolioBudget, displayProjectBudget } from "../../utils/budget";
+import { expenseTotals, expenseProjectName } from "../../utils/expenses";
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -71,17 +74,18 @@ function formatScheduleDate(date: string) {
   });
 }
 
-function StatCard({ title, value, subtitle, icon: Icon, fullValue, warning = false }: StatCardProps) {
-  return (
-    <div className="bf-metric-card bf-dashboard-metric rounded-xl border border-bf-line bg-bf-concrete-2 p-5 shadow-panel">
+function StatCard({ title, value, subtitle, icon: Icon, fullValue, warning = false, tone = warning ? "risk" : "mint", filter }: StatCardProps) {
+  const cardClass = `bf-metric-card ${filter ? "bf-metric-link" : ""} bf-dashboard-metric rounded-xl border border-bf-line bg-bf-concrete-2 p-5 shadow-panel`;
+  const content = <>
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold text-bf-muted">{title}</p>
-        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${warning ? "bg-bf-amber/15 text-bf-amber" : "bg-bf-steel/10 text-bf-steel"}`}><Icon size={19} /></span>
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${tone === "risk" ? "bg-bf-danger/15 text-bf-danger" : tone === "blue" ? "bg-blue-500/10 text-blue-500" : tone === "neutral" ? "bg-bf-line text-bf-muted" : "bg-bf-steel/10 text-bf-steel"}`}><Icon size={19} /></span>
       </div>
       <h3 className="mt-3 font-display text-[28px] font-semibold leading-tight text-bf-text" title={fullValue}>{value}</h3>
-      <p className="mt-2 text-xs text-bf-muted">{subtitle}</p>
-    </div>
-  );
+      <p className="mt-2 pr-3 text-xs text-bf-muted">{subtitle}</p>{filter && <LuArrowUpRight className="bf-metric-arrow" size={14}/>}
+  </>;
+  return filter ? <Link to="/projects" state={{statusFilter:filter}} data-tone={tone} className={cardClass}>{content}</Link>
+    : <div data-tone={tone} className={cardClass}>{content}</div>;
 }
 
 function ProjectOverview({ projects }: { projects: Project[] }) {
@@ -148,7 +152,7 @@ function ProjectOverview({ projects }: { projects: Project[] }) {
                   <div className="flex items-center gap-3">
                     <div className="h-2 w-24 overflow-hidden rounded-full bg-bf-line">
                       <div
-                        className="h-full rounded-full bg-bf-steel"
+                        className="bf-progress-fill h-full rounded-full" data-status={project.status}
                         style={{ width: `${project.progress}%` }}
                       />
                     </div>
@@ -160,14 +164,14 @@ function ProjectOverview({ projects }: { projects: Project[] }) {
                 </td>
 
                 <td className="px-5 py-4 font-data text-xs text-bf-text">
-                  {project.budget}
+                  {displayProjectBudget(project.budget)}
                 </td>
 
                 <td className="px-5 py-4">
                   <span
                     className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${
                       project.status === "At Risk"
-                        ? "bg-bf-amber/15 text-bf-amber"
+                        ? "bg-bf-danger/15 text-bf-danger"
                         : project.status === "Completed"
                           ? "bg-blue-500/10 text-blue-700 dark:text-blue-300"
                           : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
@@ -197,10 +201,10 @@ function ProjectOverview({ projects }: { projects: Project[] }) {
           <Link key={project.id} to={`/projects/${project.id}`} className="block p-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0"><p className="break-words text-sm font-semibold text-bf-text">{project.name}</p><p className="mt-1 text-xs text-bf-muted">{project.location}</p></div>
-              <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-semibold ${project.status === "At Risk" ? "bg-bf-amber/10 text-bf-amber" : project.status === "Completed" ? "bg-blue-500/10 text-blue-700 dark:text-blue-300" : "bg-bf-steel/10 text-bf-steel"}`}>{project.status}</span>
+              <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-semibold ${project.status === "At Risk" ? "bg-bf-danger/10 text-bf-danger" : project.status === "Completed" ? "bg-blue-500/10 text-blue-700 dark:text-blue-300" : "bg-bf-steel/10 text-bf-steel"}`}>{project.status}</span>
             </div>
-            <div className="mt-3 flex items-center justify-between text-xs text-bf-muted"><span>{project.budget}</span><span>{project.progress}% complete</span></div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-bf-line"><div className="h-full rounded-full bg-bf-steel" style={{ width: `${project.progress}%` }} /></div>
+            <div className="mt-3 flex items-center justify-between text-xs text-bf-muted"><span>{displayProjectBudget(project.budget)}</span><span>{project.progress}% complete</span></div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-bf-line"><div className="bf-progress-fill h-full rounded-full" data-status={project.status} style={{ width: `${project.progress}%` }} /></div>
           </Link>
         ))}
         {!projects.length && <div className="bf-empty"><span className="bf-empty-icon"><LuBuilding2 size={22} /></span><p className="text-sm text-bf-muted">No projects available.</p><Link to="/projects" className="text-sm font-semibold text-bf-steel">Set up your first project <LuArrowRight size={14} className="inline" /></Link></div>}
@@ -209,34 +213,6 @@ function ProjectOverview({ projects }: { projects: Project[] }) {
   );
 }
 
-function ProjectHealth({ projects }: { projects: Project[] }) {
-  const counts = [
-    { name: "On Track", color: "#42856a", value: projects.filter(p => p.status === "On Track").length },
-    { name: "At Risk", color: "#c58a45", value: projects.filter(p => p.status === "At Risk").length },
-    { name: "Completed", color: "#7e9aab", value: projects.filter(p => p.status === "Completed").length },
-  ];
-  let offset = 0;
-  const segments = counts.map(({ color, value }) => {
-    const start = offset;
-    offset += projects.length ? value / projects.length * 100 : 0;
-    return `${color} ${start}% ${offset}%`;
-  });
-  return (
-    <section className="bf-panel rounded-xl border border-bf-line bg-bf-concrete-2 p-5">
-      <div className="bf-dashboard-title-row"><h2>Project health</h2><Link to="/reports" className="text-xs font-semibold text-bf-steel">Reports <LuArrowUpRight className="inline" size={14} /></Link></div>
-      <p className="mt-1 text-xs text-bf-muted">Portfolio by current status</p>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-5">
-        <div className="bf-project-ring" role="img" aria-label={counts.map(c => `${c.name}: ${c.value}`).join(", ")} style={{ background: projects.length ? `conic-gradient(${segments.join(",")})` : "var(--color-bf-line)" }}>
-          <div className="bf-project-ring-inner"><strong>{projects.length}</strong><small>Projects</small></div>
-        </div>
-        <div className="min-w-[115px] flex-1 space-y-3">
-          {counts.map(c => <div key={c.name} className="flex items-center justify-between gap-3 text-xs"><span className="flex items-center gap-2 text-bf-muted"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: c.color }} />{c.name}</span><strong className="tabular-nums text-bf-text">{c.value}</strong></div>)}
-        </div>
-      </div>
-      <div className="mt-5 border-t border-bf-line pt-4"><div className="flex justify-between gap-3 text-xs font-medium"><span className="text-bf-muted">Average completion</span><span className="text-bf-text">{projects.length ? Math.round(projects.reduce((sum,p) => sum + p.progress,0)/projects.length) + "%" : "—"}</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-bf-line"><div className="h-full rounded-full bg-bf-steel" style={{ width: `${projects.length ? projects.reduce((sum,p)=>sum+p.progress,0)/projects.length : 0}%` }} /></div></div>
-    </section>
-  );
-}
 
 function NeedsAttention({ projects, pendingInvoices }: { projects: Project[]; pendingInvoices: number }) {
   const { schedules } = useWorkspace();
@@ -250,19 +226,21 @@ function NeedsAttention({ projects, pendingInvoices }: { projects: Project[]; pe
   return <section className="bf-panel rounded-xl border border-bf-line bg-bf-concrete-2 p-5">
     <div className="bf-dashboard-title-row"><h2>Needs attention</h2></div>
     <div className="mt-3 divide-y divide-bf-line">
-      {items.map(({ Icon, value, title, to, warning }) => <Link key={title} to={to} className="flex items-center gap-3 py-3 hover:text-bf-steel"><span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${warning ? "bg-bf-amber/10 text-bf-amber" : "bg-bf-steel/10 text-bf-steel"}`}><Icon size={17} /></span><span className="min-w-0 flex-1 text-sm text-bf-muted">{title}</span><strong className="text-sm font-semibold text-bf-text break-all">{value}</strong><LuArrowUpRight size={14} className="shrink-0 text-bf-muted" /></Link>)}
+      {items.map(({ Icon, value, title, to, warning }) => <Link key={title} to={to} className="flex items-center gap-3 py-3 hover:text-bf-steel"><span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${warning ? "bg-bf-danger/10 text-bf-danger" : "bg-bf-steel/10 text-bf-steel"}`}><Icon size={17} /></span><span className="min-w-0 flex-1 text-sm text-bf-muted">{title}</span><strong className="text-sm font-semibold text-bf-text break-all">{value}</strong><LuArrowUpRight size={14} className="shrink-0 text-bf-muted" /></Link>)}
     </div>
   </section>;
 }
 
 function RecentActivity() {
   const { expenses, schedules } = useWorkspace();
+  const { projects } = useProjects();
+  const names = useMemo(() => new Map(projects.map(p=>[p.id,p.name])), [projects]);
   const activities = useMemo(() => {
     const expenseActivities = expenses.map((expense) => ({
       id: `expense-${expense.id}`,
       date: expense.date,
       title: expense.status === "Paid" ? "Expense payment recorded" : "Invoice awaiting payment",
-      description: `${expense.description} · ₹${expense.amount.toLocaleString("en-IN")}`,
+      description: `${expense.description} · ${expenseProjectName(expense,names)} · ₹${expense.amount.toLocaleString("en-IN")}`,
       icon: LuIndianRupee,
       status: expense.status,
     }));
@@ -277,7 +255,7 @@ function RecentActivity() {
     return [...expenseActivities, ...scheduleActivities]
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, 4);
-  }, [expenses, schedules]);
+  }, [expenses, schedules, names]);
 
   return (
     <div className="bf-panel rounded-2xl border border-bf-line bg-bf-concrete-2 p-5 shadow-panel">
@@ -388,11 +366,9 @@ export default function DashboardHome() {
     (project) => project.status === "At Risk"
   ).length;
 
-  const totalBudget = projects.reduce((total, project) => total + parseProjectBudget(project.budget), 0);
+  const {total: totalBudget, invalid: invalidBudgets} = portfolioBudget(projects);
 
-  const pendingInvoices = expenses
-    .filter((expense) => expense.status === "Pending")
-    .reduce((total, expense) => total + expense.amount, 0);
+  const pendingInvoices = expenseTotals(expenses).pending;
 
   const userName = settings?.fullName || user?.name || "there";
 
@@ -419,7 +395,7 @@ export default function DashboardHome() {
           title="Active Projects"
           value={String(activeProjects)}
           subtitle="projects running"
-          icon={LuBuilding2}
+          icon={LuBuilding2} filter="Active"
         />
 
         <StatCard
@@ -427,15 +403,15 @@ export default function DashboardHome() {
           value={String(atRiskProjects)}
           subtitle="need attention"
           icon={LuCircleAlert}
-          warning={atRiskProjects > 0}
+          warning={atRiskProjects > 0} tone="risk" filter="At Risk"
         />
 
         <StatCard
           title="Total Project Budget"
           value={formatCompactINR(totalBudget)}
           fullValue={totalBudget.toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 })}
-          subtitle="across listed projects"
-          icon={LuIndianRupee}
+          subtitle={invalidBudgets ? `${invalidBudgets} budget(s) need correction; known total` : "across listed projects"}
+          icon={LuIndianRupee} tone="blue"
         />
 
         <StatCard
@@ -444,7 +420,7 @@ export default function DashboardHome() {
           fullValue={pendingInvoices.toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 })}
           subtitle="awaiting payment"
           icon={LuPackage}
-          warning={pendingInvoices > 0}
+          tone="neutral"
         />
       </div>
 

@@ -13,7 +13,15 @@ const userSchema = new mongoose.Schema({
     scheduleAlerts: { type: Boolean, default: false },
     emailReports: { type: Boolean, default: false },
   },
+  emailVerifiedAt: { type: Date, default: null },
+  verifyTokenHash: { type: String, select: false },
+  verifyTokenExpiresAt: { type: Date, select: false },
+  resetTokenHash: { type: String, select: false },
+  resetTokenExpiresAt: { type: Date, select: false },
   tokenVersion: { type: Number, default: 0 }
 }, { timestamps: true });
+
+userSchema.index({ verifyTokenHash: 1 }, { sparse: true });
+userSchema.index({ resetTokenHash: 1 }, { sparse: true });
 
 export default mongoose.model('User', userSchema);

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import {
   LuArrowUpRight,
   LuBuilding2,
+  LuMapPin,
   LuCircleAlert,
   LuCircleCheck,
   LuClock3,
@@ -19,6 +20,8 @@ import type { Project, ProjectStatus } from "../../types/project";
 import { useProjects, ProjectDataStatus } from "../../context/ProjectsContext";
 import { projectErrorMessage } from "../../services/projectService";
 
+import { budgetFromInput, budgetInput, readBudget, displayProjectBudget, type BudgetUnit } from "../../utils/budget";
+
 const statusConfig = {
   "On Track": {
     icon: LuCircleCheck,
@@ -26,7 +29,7 @@ const statusConfig = {
   },
   "At Risk": {
     icon: LuCircleAlert,
-    className: "bg-bf-amber/10 text-bf-amber",
+    className: "bg-bf-danger/10 text-bf-danger",
   },
   Completed: {
     icon: LuCircleCheck,
@@ -39,6 +42,7 @@ const emptyForm = {
   location: "",
   progress: "0",
   budget: "",
+  budgetUnit: "10000000" as BudgetUnit,
   timeline: "",
   status: "On Track" as ProjectStatus,
 };
@@ -65,8 +69,8 @@ export default function ProjectsPage() {
 
   useEffect(() => {
     setSearchTerm(navigationSearch);
-    setStatusFilter("All Status");
-  }, [location.key, navigationSearch]);
+    setStatusFilter(["All Status", "Active", "On Track", "At Risk", "Completed"].includes(location.state?.statusFilter) ? location.state.statusFilter : "All Status");
+  }, [location.key, navigationSearch, location.state?.statusFilter]);
 
   const activeProjects = projects.filter(
     (project) => project.status !== "Completed"
@@ -89,7 +93,7 @@ export default function ProjectsPage() {
         project.location.toLowerCase().includes(search);
 
       const matchesStatus =
-        statusFilter === "All Status" ||
+        statusFilter === "All Status" || (statusFilter === "Active" && project.status !== "Completed") ||
         project.status === statusFilter;
 
       return matchesSearch && matchesStatus;
@@ -111,7 +115,7 @@ export default function ProjectsPage() {
       name: project.name,
       location: project.location,
       progress: String(project.progress),
-      budget: project.budget,
+      ...budgetInput(project.budget),
       timeline: project.timeline,
       status: project.status,
     });
@@ -152,6 +156,8 @@ export default function ProjectsPage() {
     setMutationError("");
 
     const progress = Number(formData.progress);
+    const budget = budgetFromInput(formData.budget, formData.budgetUnit);
+    if (!budget) { setMutationError("Enter a positive numeric budget (maximum ₹1,00,000 Cr, accurate to paise)."); return; }
 
     if (
       !formData.name.trim() ||
@@ -171,7 +177,7 @@ export default function ProjectsPage() {
       name: formData.name.trim(),
       location: formData.location.trim(),
       progress,
-      budget: formData.budget.trim(),
+      budget,
       timeline: formData.timeline.trim(),
       status: formData.status,
     };
@@ -230,9 +236,11 @@ export default function ProjectsPage() {
       )}
 
       {/* Summary Cards */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <SummaryCard
           label="Total Projects"
+          tone="neutral"
+          onClick={() => { setSearchTerm(""); setStatusFilter("All Status"); }}
           value={String(projects.length)}
           description="Across all sites"
           icon={LuBuilding2}
@@ -240,6 +248,8 @@ export default function ProjectsPage() {
 
         <SummaryCard
           label="Active"
+          tone="mint"
+          onClick={() => { setSearchTerm(""); setStatusFilter("Active"); }}
           value={String(activeProjects)}
           description="Currently running"
           icon={LuCircleCheck}
@@ -247,6 +257,8 @@ export default function ProjectsPage() {
 
         <SummaryCard
           label="At Risk"
+          tone="risk"
+          onClick={() => { setSearchTerm(""); setStatusFilter("At Risk"); }}
           value={String(atRiskProjects)}
           description="Need attention"
           icon={LuCircleAlert}
@@ -255,6 +267,8 @@ export default function ProjectsPage() {
 
         <SummaryCard
           label="Completed"
+          tone="blue"
+          onClick={() => { setSearchTerm(""); setStatusFilter("Completed"); }}
           value={String(completedProjects)}
           description="Completed projects"
           icon={LuClock3}
@@ -296,6 +310,7 @@ export default function ProjectsPage() {
           className="rounded-lg border border-bf-line bg-bf-concrete px-3 py-2.5 text-sm text-bf-text outline-none focus:border-bf-steel"
         >
           <option>All Status</option>
+          <option>Active</option>
           <option>On Track</option>
           <option>At Risk</option>
           <option>Completed</option>
@@ -321,7 +336,7 @@ export default function ProjectsPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1000px]">
+          <table className="w-full min-w-[850px]">
             <thead>
               <tr className="border-b border-bf-line text-left">
                 <th className="px-5 py-3 font-data text-[10px] uppercase tracking-wider text-bf-muted">
@@ -368,23 +383,18 @@ export default function ProjectsPage() {
                   return (
                     <tr
                       key={project.id}
-                      className="border-b border-bf-line last:border-b-0 transition hover:bg-white/[0.025]"
+                      className="bf-click-row border-b border-bf-line last:border-b-0 transition"
+                      onClick={e => { if (!(e.target as HTMLElement).closest("button,a") && !window.getSelection()?.toString()) navigate(`/projects/${project.id}`); }}
                     >
                       <td className="px-5 py-4">
-                        <p className="text-sm font-semibold text-bf-text">
-                          {project.name}
-                        </p>
-
-                        <p className="mt-1 text-xs text-bf-muted">
-                          {project.location}
-                        </p>
+                        <div className="flex items-center gap-3"><span className="bf-project-glyph"><LuBuilding2 size={17} /></span><div><Link to={`/projects/${project.id}`} className="text-sm font-semibold text-bf-text hover:text-bf-steel">{project.name}</Link><p className="mt-1 flex items-center gap-1 text-xs text-bf-muted"><LuMapPin size={11}/>{project.location}</p></div></div>
                       </td>
 
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
                           <div className="h-2 w-24 overflow-hidden rounded-full bg-bf-line">
                             <div
-                              className="h-full rounded-full bg-bf-steel transition-all"
+                              className="bf-progress-fill h-full rounded-full" data-status={project.status}
                               style={{ width: `${project.progress}%` }}
                             />
                           </div>
@@ -396,9 +406,7 @@ export default function ProjectsPage() {
                       </td>
 
                       <td className="px-5 py-4">
-                        <span className="font-data text-xs text-bf-text">
-                          {project.budget}
-                        </span>
+                        <span className="font-data text-xs font-semibold text-bf-text" title={project.budget}>{displayProjectBudget(project.budget)}</span>{readBudget(project.budget) === null && <span className="block text-xs text-bf-danger">Needs correction</span>}
                       </td>
 
                       <td className="px-5 py-4">
@@ -526,24 +534,20 @@ export default function ProjectsPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-bf-text">
-                      Budget
-                    </label>
-
-                    <input
-                      required
-                      type="text"
-                      value={formData.budget}
-                      onChange={(event) =>
-                        setFormData({ ...formData, budget: event.target.value })
-                      }
-                      placeholder="e.g. ₹2.5 Cr"
-                      className="w-full rounded-lg border border-bf-line bg-bf-concrete px-3 py-2.5 text-sm text-bf-text outline-none focus:border-bf-steel"
-                    />
+                <div>
+                  <label htmlFor="project-budget" className="mb-1.5 block text-sm font-medium text-bf-text">Budget</label>
+                  <div className="grid grid-cols-[minmax(0,1fr)_112px] gap-2">
+                    <input id="project-budget" required type="number" inputMode="decimal" min="0" step="any" value={formData.budget}
+                      onChange={e => setFormData({...formData, budget:e.target.value})} placeholder="e.g. 2.5"
+                      className="w-full rounded-lg border border-bf-line bg-bf-concrete px-3 py-2.5 text-sm text-bf-text outline-none focus:border-bf-steel" />
+                    <select aria-label="Budget unit" value={formData.budgetUnit} onChange={e=>setFormData({...formData,budgetUnit:e.target.value as BudgetUnit})} className="rounded-lg border border-bf-line bg-bf-concrete px-3 py-2.5 text-sm text-bf-text">
+                      <option value="1">Rupees</option><option value="100000">Lakh</option><option value="10000000">Crore</option>
+                    </select>
                   </div>
-
+                  <p className="mt-2 text-xs font-medium text-bf-steel">{budgetFromInput(formData.budget,formData.budgetUnit) ? "Total budget: "+readBudget(budgetFromInput(formData.budget,formData.budgetUnit))?.toLocaleString("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2,minimumFractionDigits:0}) : "Enter an amount and select a unit."}</p>
+                  {editingId && readBudget(projects.find(p=>p.id===editingId)?.budget)===null && <p className="mt-1 text-xs text-bf-danger">The previous budget is not a valid currency amount. Enter its corrected value.</p>}
+                </div>
+                <div className="grid grid-cols-1 gap-4">
                   <div>
                     <label className="mb-1.5 block text-sm font-medium text-bf-text">
                       Progress (%)
@@ -646,16 +650,16 @@ function SummaryCard({
   value,
   description,
   icon: Icon,
-  warning = false,
+  warning = false, tone, onClick,
 }: {
   label: string;
   value: string;
   description: string;
   icon: typeof LuBuilding2;
-  warning?: boolean;
+  warning?: boolean; tone: string; onClick: () => void;
 }) {
   return (
-    <div className="bf-metric-card rounded-xl border border-bf-line bg-bf-concrete-2 p-5 transition hover:border-bf-steel/40">
+    <button type="button" onClick={onClick} data-tone={tone} className="bf-metric-card bf-metric-link rounded-xl border border-bf-line bg-bf-concrete-2 p-4 sm:p-5 text-left">
       <div className="flex items-start justify-between">
         <div>
           <p className="font-data text-[10px] uppercase tracking-[0.12em] text-bf-muted">
@@ -670,7 +674,8 @@ function SummaryCard({
         <div
           className={`flex h-9 w-9 items-center justify-center rounded-lg ${
             warning
-              ? "bg-bf-amber/10 text-bf-amber"
+              ? "bg-bf-danger/10 text-bf-danger"
+              : tone === "blue" ? "bg-blue-500/10 text-blue-500" : tone === "neutral" ? "bg-bf-line text-bf-muted"
               : "bg-bf-steel/10 text-bf-steel"
           }`}
         >
@@ -678,7 +683,7 @@ function SummaryCard({
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-bf-muted">{description}</p>
-    </div>
+      <p className="mt-3 pr-3 text-xs text-bf-muted">{description}</p><LuArrowUpRight className="bf-metric-arrow" size={14}/>
+    </button>
   );
 }

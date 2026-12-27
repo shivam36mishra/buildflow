@@ -34,3 +34,18 @@
 - Added automated PWA checks and optional browser verification; preserved all
   original page components, styling, application content, backend code,
   MongoDB schemas and dependency locks.
+
+## V2 frontend and production upgrade
+- Approved slate/mint dark theme, red risk, blue completion, interactive charts/cards/rows, new brand and PWA icons. Existing content and workflows retained.
+- Numeric INR budgets with units, validated canonical amounts, historical invalid-budget warnings and consistent totals.
+- Stronger schedule assignment and slot validation, worker reassignment checks.
+- Secure reset and verification flows, optional Resend integration, production-specific proxy/IP controls.
+- Lazy routes, persistent workspace data, local fonts, cache controls, lighter workspace endpoint.
+- Encrypted backup/verify/isolated restore tools and deployment/runbook guidance.
+
+## Project-wise budget update
+- Budget project selector, mandatory expense project assignment, legacy unassigned scope and assignment/reassignment.
+- Paid/pending/committed/remaining and utilization calculated for selected project or portfolio; tiny nonzero percentages shown as <0.01%.
+- Owner-validated references and deletion guard for linked financial records.
+- Project financials in Reports and CSV, project budget quick links, individual project over-budget alerts.
+- Existing V2 design, data, authentication and PWA retained; no destructive migration.

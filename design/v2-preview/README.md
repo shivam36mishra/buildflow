@@ -1,0 +1,1 @@
+These are screenshots captured from the actual updated app using the in-memory synthetic fixture. The displayed sample projects and account are for verification only; the production application does not seed them or modify your records. Dates are from the local test clock.

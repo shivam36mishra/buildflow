@@ -10,4 +10,5 @@ const scheduleSchema = new mongoose.Schema({
 }, { timestamps: true });
 scheduleSchema.index({ owner: 1, projectId: 1 });
 scheduleSchema.index({ owner: 1, workerId: 1 });
+scheduleSchema.index({ owner: 1, workerId: 1, date: 1, time: 1, status: 1 });
 export default mongoose.model('Schedule', scheduleSchema);

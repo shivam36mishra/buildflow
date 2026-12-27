@@ -43,7 +43,7 @@ function StatusBadge({ status }: { status: ScheduleStatus }) {
   const styles = {
     Completed: "bg-green-500/10 text-green-600",
     "In Progress": "bg-bf-steel/10 text-bf-steel",
-    Delayed: "bg-bf-amber/15 text-bf-amber",
+    Delayed: "bg-bf-danger/15 text-bf-danger",
   };
 
   const icons = {
@@ -106,6 +106,9 @@ export default function SchedulePage() {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); if (busy) return;
+    const worker = workers.find(w=>w.id===formData.workerId);
+    if (worker?.projectId!==formData.projectId && formData.status!=="Completed") { setMutationError("Select a worker assigned to this project."); return; }
+    if (formData.status!=="Completed" && schedules.some(s=>s.id!==editingId && s.workerId===formData.workerId && s.date===formData.date && s.time===formData.time && s.status!=="Completed")) { setMutationError("This worker already has a task at the chosen date and time."); return; }
     setBusy(true); setMutationError("");
     try {
       if (editingId !== null) await updateSchedule(editingId, formData);
@@ -353,13 +356,13 @@ export default function SchedulePage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               {mutationError && <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-300">{mutationError}</p>}
-              {(!projects.length || !workers.length) && <p className="text-sm text-bf-amber">Add a project and worker before scheduling a task.</p>}
+              {(!projects.length || !workers.length) && <p className="text-sm text-bf-danger">Add a project and worker before scheduling a task.</p>}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-bf-text">
                   Project Name
                 </label>
 
-                <select required value={formData.projectId} onChange={e => setFormData({ ...formData, projectId: e.target.value })} className={inputClass}>
+                <select required value={formData.projectId} onChange={e => setFormData({ ...formData, projectId: e.target.value, workerId: "" })} className={inputClass}>
                     <option value="">Select project</option>
                     {projects.map(project => <option key={project.id} value={project.id}>{project.name} · {project.location}</option>)}
                   </select>
@@ -402,7 +405,7 @@ export default function SchedulePage() {
                 >
                   <option value="">Select worker</option>
 
-                  {workers.map((worker) => (
+                  {workers.filter(worker => worker.projectId === formData.projectId || (editingId && worker.id === formData.workerId)).map((worker) => (
                     <option key={worker.id} value={worker.id}>
                       {worker.name} - {worker.role}
                     </option>

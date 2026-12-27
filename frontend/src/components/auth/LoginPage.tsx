@@ -160,15 +160,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                       Password
                     </label>
 
-                    {!isRegister && <button
-                      type="button"
-                      className="text-xs font-medium text-[#266b58] transition hover:text-[#184f40]"
-                      onClick={() =>
-                        setError("Password reset is not available yet.")
-                      }
-                    >
-                      Forgot password?
-                    </button>}
+                    {!isRegister && <Link to="/forgot-password" className="text-xs font-medium text-[#266b58] transition hover:text-[#184f40]">Forgot password?</Link>}
                   </div>
 
                   <div className="relative">

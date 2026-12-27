@@ -5,7 +5,7 @@
 - projects: owner -> users ObjectId; name, location, progress, budget text, timeline, status, timestamps.
 - workers: owner -> users ObjectId; projectId -> projects ObjectId; name, role, phone, location, status, attendance, timestamps.
 - schedules: owner -> users ObjectId; projectId -> projects ObjectId; workerId -> workers ObjectId; task, date, time, status, timestamps.
-- expenses: owner -> users ObjectId; date, description, category, amount, status, timestamps. Expenses are portfolio-wide.
+- expenses: owner -> users ObjectId; projectId -> projects ObjectId (optional for legacy records, required for new writes), date, description, category, amount, status, timestamps; indexed by owner and projectId.
 - No duplicate reports collection: /api/reports returns current source records. Settings are fields on users.
 
 Assignment references are validated against the owner's records when creating/updating. Deletion of referenced projects/workers is blocked in normal CRUD operations (not a distributed transaction).

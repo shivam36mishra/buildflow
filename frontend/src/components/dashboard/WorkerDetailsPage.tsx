@@ -18,6 +18,7 @@ import {
   deleteWorker,
 } from "../../services/workerService";
 
+import { useWorkspace } from "../../context/WorkspaceContext";
 import { useProjects, ProjectDataStatus } from "../../context/ProjectsContext";
 import { requestErrorMessage } from "../../services/workspaceService";
 import type { WorkerRecord, WorkerInput, WorkerStatus } from "../../types/worker";
@@ -35,6 +36,7 @@ const initialFormData: WorkerInput = {
 function WorkerDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { reload } = useWorkspace();
 
   const [worker, setWorker] = useState<WorkerRecord | null>(null);
   const [formData, setFormData] =
@@ -69,6 +71,7 @@ function WorkerDetailsPage() {
     setBusy(true); setMutationError(""); setMessage("");
     try {
       setWorker(await updateWorker(id, formData));
+      reload();
       setMessage("Worker details updated successfully!");
     } catch (cause) { setMutationError(requestErrorMessage(cause)); }
     finally { setBusy(false); }
@@ -77,7 +80,7 @@ function WorkerDetailsPage() {
   const handleDelete = async () => {
     if (!worker || busy || !window.confirm(`Delete ${worker.name}?`)) return;
     setBusy(true); setMutationError(""); setMessage("");
-    try { await deleteWorker(worker.id); navigate("/workers"); }
+    try { await deleteWorker(worker.id); reload(); navigate("/workers"); }
     catch (cause) { setMutationError(requestErrorMessage(cause)); setBusy(false); }
   };
 

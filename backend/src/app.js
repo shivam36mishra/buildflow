@@ -20,8 +20,8 @@ app.use(helmet({
   strictTransportSecurity: prod ? undefined : false,
   contentSecurityPolicy: {
     directives: {
-      defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-      fontSrc: ["'self'", 'https://fonts.gstatic.com'], imgSrc: ["'self'", 'data:', 'blob:'],
+      defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"],
+      fontSrc: ["'self'"], imgSrc: ["'self'", 'data:', 'blob:'],
       connectSrc: ["'self'"], objectSrc: ["'none'"], frameAncestors: ["'none'"],
       upgradeInsecureRequests: prod ? [] : null,
     },
@@ -52,7 +52,11 @@ app.use('/api', (_req, res) => res.status(404).json({ message: 'API endpoint not
 // Optional same-origin production build (build frontend first).
 const dist = fileURLToPath(new URL('../../frontend/dist/', import.meta.url));
 if (existsSync(path.join(dist, 'index.html'))) {
-  app.use(express.static(dist, { dotfiles: 'deny', index: false, maxAge: prod ? '1h' : 0 }));
+  app.use(express.static(dist, { dotfiles: 'deny', index: false, setHeaders(res, file) {
+    // Only Vite content-hashed assets may be cached immutably. PWA files and HTML revalidate.
+    const relative = path.relative(dist, file).split(path.sep).join('/');
+    res.set('Cache-Control', prod && relative.startsWith('assets/') && /-[A-Za-z0-9_-]{8,}\./.test(relative) ? 'public, max-age=31536000, immutable' : 'no-cache');
+  } }));
   app.get(/^\/(?!api(?:\/|$)).*$/, (_req, res) => { res.set('Cache-Control', 'no-store'); res.sendFile(path.join(dist, 'index.html')); });
 }
 app.use((_req, res) => res.status(404).json({ message: 'Not found.' }));

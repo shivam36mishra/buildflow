@@ -1,6 +1,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import type { ReactNode } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   LuArrowDownRight,
   LuArrowUpRight,
@@ -17,7 +18,7 @@ import { useWorkspace, WorkspaceDataStatus } from "../../context/WorkspaceContex
 import { useProjects, ProjectDataStatus } from "../../context/ProjectsContext";
 import { requestErrorMessage } from "../../services/workspaceService";
 import type { Expense, ExpenseStatus, ExpenseCategory } from "../../types/workspace";
-import { parseProjectBudget } from "../../utils/budget";
+import { ALL_PROJECTS, UNASSIGNED_PROJECT, budgetScope, currency as formatCurrency, expenseProjectName, sumAmounts, utilizationLabel } from "../../utils/expenses";
 
 const categories = [
   "Materials",
@@ -40,13 +41,6 @@ function getLocalDate() {
   return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
 }
 
-const formatCurrency = (amount: number) =>
-  amount.toLocaleString("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  });
-
 const formatDate = (date: string) =>
   new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -67,12 +61,12 @@ function SummaryCard({
 }) {
   return (
     <div className="bf-metric-card rounded-xl border border-bf-line bg-bf-concrete-2 p-5 shadow-panel">
-      <div className="flex items-start justify-between">
-        <div>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
           <p className="font-data text-[10px] uppercase tracking-[0.14em] text-bf-muted">
             {title}
           </p>
-          <p className="mt-2 font-display text-2xl font-bold text-bf-text">
+          <p className="mt-2 break-words font-display text-2xl font-bold text-bf-text">
             {value}
           </p>
           <p className="mt-1 text-xs text-bf-muted">{subtitle}</p>
@@ -86,15 +80,22 @@ function SummaryCard({
 }
 
 export default function BudgetPage() {
-  const { expenses, loading, error, createExpense, updateExpense, deleteExpense } = useWorkspace();
+  const { expenses: allExpenses, loading, error, createExpense, updateExpense, deleteExpense } = useWorkspace();
   const { projects, loading: projectsLoading, error: projectsError } = useProjects();
-  const TOTAL_BUDGET = projects.reduce((total, project) => total + parseProjectBudget(project.budget), 0);
+  const [search, setSearch] = useSearchParams();
+  const requested = search.get("project") || ALL_PROJECTS;
+  const scoped = useMemo(() => budgetScope(projects, allExpenses, requested), [projects, allExpenses, requested]);
+  const { scope, names, expenses, unassigned, total: TOTAL_BUDGET, invalid: invalidBudgets, complete: hasValidBudget, paid: totalSpent, pending: pendingInvoices, remaining, utilization } = scoped;
+  const unassignedView = scope === UNASSIGNED_PROJECT;
+  const selectScope = (id: string) => setSearch(id === ALL_PROJECTS ? {} : { project: id });
+  const label = scope === ALL_PROJECTS ? "All Projects" : unassignedView ? "Unassigned expenses" : names.get(scope) || "Project";
   const [busy, setBusy] = useState(false);
   const [mutationError, setMutationError] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
+    projectId: "",
     date: getLocalDate(),
     description: "",
     category: "Materials" as ExpenseCategory,
@@ -102,34 +103,8 @@ export default function BudgetPage() {
     status: "Paid" as ExpenseStatus,
   });
 
-  const totalSpent = useMemo(
-  () =>
-    expenses
-      .filter((expense) => expense.status === "Paid")
-      .reduce((total, expense) => total + expense.amount, 0),
-  [expenses]
-);
-
-const pendingInvoices = useMemo(
-  () =>
-    expenses
-      .filter((expense) => expense.status === "Pending")
-      .reduce((total, expense) => total + expense.amount, 0),
-  [expenses]
-);
-
-const totalCommitted = totalSpent + pendingInvoices;
-
-const remaining = TOTAL_BUDGET - totalCommitted;
-const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0;
-
   const categoryBreakdown = categories.map((category) => {
-    const spent = expenses
-  .filter(
-    (expense) =>
-      expense.category === category && expense.status === "Paid"
-  )
-  .reduce((total, expense) => total + expense.amount, 0);
+    const spent = sumAmounts(expenses.filter(expense => expense.category === category && expense.status === "Paid"));
 
     return {
       name: category,
@@ -143,6 +118,7 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
     setMutationError("");
     setEditingId(null);
     setFormData({
+      projectId: names.has(scope) ? scope : "",
       date: getLocalDate(),
       description: "",
       category: "Materials" as ExpenseCategory,
@@ -156,6 +132,7 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
     setMutationError("");
     setEditingId(expense.id);
     setFormData({
+      projectId: expense.projectId && names.has(expense.projectId) ? expense.projectId : "",
       date: expense.date,
       description: expense.description,
       category: expense.category,
@@ -168,6 +145,7 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy) return;
+    if (!names.has(formData.projectId)) { setMutationError("Please select the project this expense belongs to."); return; }
     const amount = Number(formData.amount);
     if (!formData.description.trim() || amount <= 0 || !Number.isFinite(amount)) {
       setMutationError("Please enter a valid description and amount.");
@@ -179,6 +157,8 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
       if (editingId !== null) await updateExpense(editingId, input);
       else await createExpense(input);
       setIsModalOpen(false);
+      // Show the saved expense if it moved out of the previously selected project.
+      if (scope !== ALL_PROJECTS && scope !== input.projectId) selectScope(input.projectId);
     } catch (cause) { setMutationError(requestErrorMessage(cause)); }
     finally { setBusy(false); }
   };
@@ -196,7 +176,8 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
   return (
     <div className="bf-page-content mx-auto max-w-7xl space-y-6">
       {!isModalOpen && mutationError && <p role="alert" className="text-sm text-red-600 dark:text-red-300">{mutationError}</p>}
-      {!TOTAL_BUDGET && <p className="rounded-lg border border-bf-line p-3 text-sm text-bf-muted">No valid project budget is set. Add a project budget to calculate utilization.</p>}
+      {invalidBudgets > 0 && <p role="alert" className="rounded-lg border border-bf-danger/30 bg-bf-danger/10 p-3 text-sm text-bf-danger">{invalidBudgets} project budget(s) need correction. Totals include valid budgets only; utilization and remaining balance are unavailable until corrected in Projects.</p>}
+      {!unassignedView && !TOTAL_BUDGET && <p className="rounded-lg border border-bf-line p-3 text-sm text-bf-muted">No valid project budget is set. Add a project budget to calculate utilization.</p>}
       {/* Page Header */}
       <div className="bf-module-header flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -213,7 +194,7 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
 
         <button
           type="button"
-          onClick={openAddModal} disabled={busy}
+          onClick={openAddModal} disabled={busy || !projects.length}
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-bf-steel px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-bf-steel-light"
         >
           <LuPlus className="h-4 w-4" />
@@ -221,33 +202,47 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
         </button>
       </div>
 
+      {/* Project scope: the same cards, chart and ledger use this selection. */}
+      <section className="flex flex-col gap-3 rounded-xl border border-bf-line bg-bf-concrete-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <label htmlFor="budget-project-filter" className="mb-1 block text-xs font-medium text-bf-muted">Project</label>
+          <select id="budget-project-filter" value={scope} onChange={e => {setMutationError(""); selectScope(e.target.value);}} className="w-full max-w-full rounded-lg border border-bf-line bg-bf-concrete px-3 py-2.5 text-sm text-bf-text outline-none focus:border-bf-steel sm:min-w-64">
+            <option value={ALL_PROJECTS}>All Projects</option>
+            {projects.map(project => <option key={project.id} value={project.id}>{project.name} · {project.location}</option>)}
+            <option value={UNASSIGNED_PROJECT}>Unassigned expenses ({unassigned.length})</option>
+          </select>
+        </div>
+        {names.has(scope) ? <Link to={`/projects/${scope}`} className="inline-flex items-center gap-1 text-xs font-semibold text-bf-steel">Project details <LuArrowUpRight size={14}/></Link> : <p className="max-w-lg text-xs leading-5 text-bf-muted">{unassignedView ? "These expenses have no available project assignment. Edit them to choose their project." : "Combined budgets and all expenses across your workspace."}</p>}
+      </section>
+      {!projects.length && <p className="rounded-lg border border-bf-line p-3 text-sm text-bf-muted">Create a <Link to="/projects" className="font-semibold text-bf-steel underline">project</Link> before adding an expense.</p>}
+      {unassigned.length > 0 && !unassignedView && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-bf-amber/30 bg-bf-amber/10 p-3 text-xs text-bf-muted"><p>{unassigned.length} historical expense(s) need a project assignment. Included in All Projects, not in individual project totals.</p><button type="button" onClick={() => selectScope(UNASSIGNED_PROJECT)} className="font-semibold text-bf-steel hover:underline">Review unassigned expenses</button></div>}
       {/* Summary Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           title="Total Budget"
-          value={formatCurrency(TOTAL_BUDGET)}
-          subtitle="Approved project budget"
+          value={unassignedView ? "N/A" : formatCurrency(TOTAL_BUDGET)}
+          subtitle={unassignedView ? "No project assignment" : invalidBudgets ? "Known project budgets" : "Approved project budget"}
           icon={<LuWallet className="h-5 w-5" />}
         />
 
         <SummaryCard
           title="Total Spent"
           value={formatCurrency(totalSpent)}
-          subtitle="Recorded expenses"
+          subtitle="Paid expenses"
           icon={<LuArrowUpRight className="h-5 w-5" />}
         />
 
         <SummaryCard
           title="Remaining"
-          value={formatCurrency(remaining)}
-          subtitle="Available project funds"
+          value={remaining === null ? "N/A" : formatCurrency(remaining)}
+          subtitle="After paid + pending expenses"
           icon={<LuArrowDownRight className="h-5 w-5" />}
         />
 
         <SummaryCard
           title="Utilization"
-          value={`${TOTAL_BUDGET ? utilization.toFixed(1) + "%" : "N/A"}`}
-          subtitle="Current budget utilization"
+          value={utilizationLabel(utilization)}
+          subtitle="Paid + pending against budget"
           icon={<LuCircleCheck className="h-5 w-5" />}
         />
       </div>
@@ -258,22 +253,22 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-display text-lg font-semibold text-bf-text">
-                Overall Budget
+                {scope === ALL_PROJECTS ? "Overall Budget" : unassignedView ? "Unassigned Expenses" : `${label} Budget`}
               </h2>
               <p className="mt-1 text-xs text-bf-muted">
                 Current spending against approved budget
               </p>
             </div>
             <span className="font-data text-sm font-medium text-bf-steel">
-              {TOTAL_BUDGET ? utilization.toFixed(1) + "%" : "N/A"}
+              {utilizationLabel(utilization)}
             </span>
           </div>
 
           <div className="mt-6">
             <div className="h-3 overflow-hidden rounded-full bg-bf-line">
               <div
-                className="h-full rounded-full bg-bf-steel transition-all"
-                style={{ width: `${Math.min(utilization, 100)}%` }}
+                className={`h-full rounded-full transition-all ${remaining !== null && remaining < 0 ? "bg-bf-danger" : "bg-bf-steel"}`}
+                style={{ width: `${Math.min(utilization ?? 0, 100)}%` }}
               />
             </div>
 
@@ -287,19 +282,19 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
               <span className="text-right text-bf-muted">
                 Remaining:{" "}
                 <strong className="text-bf-text">
-                  {formatCurrency(remaining)}
+                  {remaining === null ? "N/A" : formatCurrency(remaining)}
                 </strong>
               </span>
             </div>
           </div>
 
-          <div className="mt-8 grid grid-cols-3 gap-4 border-t border-bf-line pt-6">
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 border-t border-bf-line pt-6">
             <div>
               <p className="font-data text-[10px] uppercase tracking-wide text-bf-muted">
                 Planned
               </p>
               <p className="mt-1 text-sm font-semibold text-bf-text">
-                {formatCurrency(TOTAL_BUDGET)}
+                {unassignedView ? "N/A" : formatCurrency(TOTAL_BUDGET)}
               </p>
             </div>
             <div>
@@ -311,29 +306,33 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
               </p>
             </div>
             <div>
+              <p className="font-data text-[10px] uppercase tracking-wide text-bf-muted">Pending</p>
+              <p className="mt-1 text-sm font-semibold text-bf-amber">{formatCurrency(pendingInvoices)}</p>
+            </div>
+            <div>
               <p className="font-data text-[10px] uppercase tracking-wide text-bf-muted">
                 Remaining
               </p>
-              <p className="mt-1 text-sm font-semibold text-emerald-600">
-                {formatCurrency(remaining)}
+              <p className={`mt-1 text-sm font-semibold ${remaining !== null && remaining < 0 ? "text-bf-danger" : "text-bf-steel"}`}>
+                {remaining === null ? "N/A" : formatCurrency(remaining)}
               </p>
             </div>
           </div>
         </section>
 
-        <section className="rounded-xl border border-bf-amber/30 bg-bf-amber/10 p-6">
+        <section className={`rounded-xl border p-6 ${(remaining ?? 0) < 0 ? "border-bf-danger/30 bg-bf-danger/10" : "border-bf-amber/30 bg-bf-amber/10"}`}>
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-bf-amber/20 text-bf-amber">
+            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${(remaining ?? 0) < 0 ? "bg-bf-danger/20 text-bf-danger" : "bg-bf-amber/20 text-bf-amber"}`}>
               <LuCircleAlert className="h-5 w-5" />
             </div>
             <div>
-              <p className="font-data text-[10px] uppercase tracking-[0.14em] text-bf-amber">
+              <p className={`font-data text-[10px] uppercase tracking-[0.14em] ${(remaining ?? 0) < 0 ? "text-bf-danger" : "text-bf-amber"}`}>
                 Budget Alert
               </p>
               <h2 className="mt-2 font-display text-lg font-semibold text-bf-text">
-                {remaining < 0
+                {!hasValidBudget ? "Budget needs review" : (remaining ?? 0) < 0
                   ? "Budget limit exceeded"
-                  : utilization >= 80
+                  : (utilization ?? 0) >= 80
                     ? "Budget utilization is high"
                     : "Budget is within limit"}
               </h2>
@@ -341,9 +340,9 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
           </div>
 
           <p className="mt-4 text-sm leading-relaxed text-bf-muted">
-            {remaining < 0
+            {!hasValidBudget ? unassignedView ? "Allocate these expenses to their projects to calculate individual balances." : "Enter valid project budgets to calculate your remaining balance." : (remaining ?? 0) < 0
               ? "Recorded expenses have exceeded the approved project budget. Review upcoming purchases and spending."
-              : utilization >= 80
+              : (utilization ?? 0) >= 80
                 ? "A large portion of the approved budget has been used. Review upcoming expenses carefully."
                 : "Your recorded expenses are currently within the approved budget. Continue monitoring spending as new expenses are added."}
           </p>
@@ -402,7 +401,7 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
               Recent Expenses
             </h2>
             <p className="mt-1 text-xs text-bf-muted">
-              Manage transactions recorded for this project
+              {scope === ALL_PROJECTS ? "Manage transactions across all projects" : unassignedView ? "Assign these transactions to their projects" : "Manage transactions recorded for this project"}
             </p>
           </div>
           <span className="text-sm text-bf-muted">
@@ -411,7 +410,7 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[800px]">
+          <table className="w-full min-w-[940px]">
             <thead>
               <tr className="border-b border-bf-line bg-bf-concrete">
                 <th className="px-6 py-3 text-left font-data text-[10px] uppercase tracking-[0.12em] text-bf-muted">
@@ -423,6 +422,7 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
                 <th className="px-6 py-3 text-left font-data text-[10px] uppercase tracking-[0.12em] text-bf-muted">
                   Category
                 </th>
+                <th className="px-6 py-3 text-left font-data text-[10px] uppercase tracking-[0.12em] text-bf-muted">Project</th>
                 <th className="px-6 py-3 text-right font-data text-[10px] uppercase tracking-[0.12em] text-bf-muted">
                   Amount
                 </th>
@@ -439,10 +439,10 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
               {expenses.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={7}
                     className="px-6 py-10 text-center text-sm text-bf-muted"
                   >
-                    No expenses added yet. Click Add Expense to get started.
+                    {unassignedView ? "No unassigned expenses." : "No expenses added for this selection yet. Click Add Expense to get started."}
                   </td>
                 </tr>
               ) : (
@@ -460,6 +460,7 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
                     <td className="px-6 py-4 text-sm text-bf-muted">
                       {expense.category}
                     </td>
+                    <td className="px-6 py-4 text-sm text-bf-muted">{expense.projectId && names.has(expense.projectId) ? expenseProjectName(expense, names) : <span className="font-medium text-bf-amber">Unassigned</span>}</td>
                     <td className="px-6 py-4 text-right font-data text-sm font-medium text-bf-text">
                       {formatCurrency(expense.amount)}
                     </td>
@@ -467,7 +468,7 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
                       <span
                         className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-medium ${
                           expense.status === "Paid"
-                            ? "bg-emerald-500/10 text-emerald-600"
+                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
                             : "bg-bf-amber/15 text-bf-amber"
                         }`}
                       >
@@ -504,8 +505,8 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
 
       {/* Add / Edit Expense Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-bf-line bg-bf-concrete-2 p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm">
+          <div className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-bf-line bg-bf-concrete-2 p-6 shadow-xl">
             <div className="mb-6 flex items-center justify-between">
               <div>
                 <h2 className="font-display text-xl font-semibold text-bf-text">
@@ -526,6 +527,14 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
 
             <form onSubmit={handleSubmit} className="space-y-4">
               {mutationError && <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-300">{mutationError}</p>}
+              <div>
+                <label htmlFor="expense-project" className="mb-1.5 block text-sm font-medium text-bf-text">Project</label>
+                <select id="expense-project" required value={formData.projectId} onChange={e => setFormData({...formData, projectId:e.target.value})} className="w-full rounded-lg border border-bf-line bg-bf-concrete px-3 py-2.5 text-sm text-bf-text outline-none focus:border-bf-steel">
+                  <option value="">Select a project</option>
+                  {projects.map(project => <option key={project.id} value={project.id}>{project.name} · {project.location}</option>)}
+                </select>
+                {!formData.projectId && editingId && <p className="mt-1 text-xs text-bf-amber">Choose the correct project for this historical expense.</p>}
+              </div>
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-bf-text">
                   Expense Description
@@ -568,6 +577,7 @@ const utilization = TOTAL_BUDGET > 0 ? (totalCommitted / TOTAL_BUDGET) * 100 : 0
                   <input
                     required
                     min="0.01"
+                    max="1000000000000"
                     step="0.01"
                     type="number"
                     value={formData.amount}

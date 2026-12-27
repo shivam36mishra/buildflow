@@ -6,6 +6,8 @@ import { sensitiveLimit } from '../middleware/security.js';
 import { clearSessionCookie } from '../services/sessionService.js';
 import { passwordInput, newPasswordInput } from './authRoutes.js';
 
+import { queueAccountAction } from '../services/accountMail.js';
+
 const router = Router();
 router.use(protect);
 const preferenceFields = ['projectUpdates', 'budgetAlerts', 'scheduleAlerts', 'emailReports'];
@@ -16,7 +18,7 @@ const serialize = user => ({
   budgetAlerts: user.preferences?.budgetAlerts ?? true,
   scheduleAlerts: user.preferences?.scheduleAlerts ?? false,
   emailReports: user.preferences?.emailReports ?? false,
-  createdAt: user.createdAt,
+  createdAt: user.createdAt, emailVerified: Boolean(user.emailVerifiedAt),
 });
 const validEmail = e => typeof e === 'string' && e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
@@ -41,6 +43,7 @@ router.patch('/', (req, res, next) => Object.hasOwn(req.body || {}, 'currentPass
           return res.status(400).json({ message: 'Enter your correct current password to change your email.' });
         if (await User.exists({ email, _id: { $ne: req.user._id } })) return res.status(409).json({ message: 'This email is already registered.' });
         updates.email = email;
+        updates.emailVerifiedAt = null;
         verifiedPassword = user.password;
       }
     }
@@ -60,9 +63,10 @@ router.patch('/', (req, res, next) => Object.hasOwn(req.body || {}, 'currentPass
       }
     }
     if (!Object.keys(updates).length) return res.json(serialize(req.user));
-    const updated = await User.findOneAndUpdate({ _id: req.user._id, ...(verifiedPassword ? { password: verifiedPassword } : {}) }, { $set: updates }, { new: true, runValidators: true });
+    const updated = await User.findOneAndUpdate({ _id: req.user._id, ...(verifiedPassword ? { password: verifiedPassword } : {}) }, { $set: updates, ...(verifiedPassword ? { $unset: { verifyTokenHash: 1, verifyTokenExpiresAt: 1, resetTokenHash: 1, resetTokenExpiresAt: 1 } } : {}) }, { new: true, runValidators: true });
     if (!updated) return res.status(409).json({ message: 'Account changed. Please sign in again and retry.' });
     res.json(serialize(updated));
+    if (verifiedPassword) queueAccountAction(updated, 'verification');
   } catch (error) { next(error); }
 });
 router.post('/password', sensitiveLimit, async (req, res, next) => {
@@ -76,6 +80,7 @@ router.post('/password', sensitiveLimit, async (req, res, next) => {
     const result = await User.updateOne({ _id: user._id, password: user.password }, {
       $set: { password: await bcrypt.hash(newPassword, 12) },
       $inc: { tokenVersion: 1 },
+      $unset: { resetTokenHash: 1, resetTokenExpiresAt: 1 },
     });
     if (!result.modifiedCount) return res.status(409).json({ message: 'Password was already changed. Sign in again.' });
     clearSessionCookie(res);

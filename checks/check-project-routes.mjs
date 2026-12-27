@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { canonicalBudget } from '../backend/src/services/budget.js';
 import { test } from 'node:test';
 
 // Lightweight route-level contract tests using a mock model; not a live DB test.
@@ -23,7 +24,7 @@ function setup() {
   };
   const match = (record, query) => Object.entries(query).every(([key, value]) => record[key] === value);
   const Project = {
-    find(query) { lastQuery = query; return { sort: async () => records.filter(record => match(record, query)) }; },
+    find(query) { lastQuery = query; return { sort: () => ({lean: async () => records.filter(record => match(record, query))}) }; },
     findOne: async query => (lastQuery = query, records.find(record => match(record, query)) ?? null),
     create: async data => { const created = { _id: '507f1f77bcf86cd799439014', ...data }; records.push(created); return created; },
     findOneAndUpdate: async (query, update, options) => {
@@ -44,7 +45,7 @@ function setup() {
   const protect = () => {};
   const source = readFileSync(new URL('../backend/src/routes/projectRoutes.js', import.meta.url), 'utf8')
     .replace(/^import .*;$/gm, '').replace('export default router;', '');
-  new Function('Router', 'Project', 'Worker', 'Schedule', 'protect', source)(() => router, Project, { exists: async () => false }, { exists: async () => false }, protect);
+  new Function('Router', 'Project', 'Worker', 'Schedule', 'Expense', 'protect', 'canonicalBudget', source)(() => router, Project, { exists: async () => false }, { exists: async () => false }, { exists: async () => false }, protect, canonicalBudget);
   assert.equal(middleware, protect);
   const call = async (method, path, body, user = owner, id = projectId) => {
     const req = { body, user: { _id: user }, params: { id } };

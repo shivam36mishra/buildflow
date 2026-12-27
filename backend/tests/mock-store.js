@@ -17,7 +17,7 @@ export const userRows = [
 ];
 export const rows = new Map();
 const matches = (row, query) => Object.entries(query).every(([key, value]) =>
-  value && typeof value === 'object' && '$ne' in value ? String(row[key]) !== String(value.$ne) : value && typeof value === 'object' && '$gt' in value ? row[key] > value.$gt : String(row[key]) === String(value));
+  value === null ? row[key] == null : value && typeof value === 'object' && '$ne' in value ? String(row[key]) !== String(value.$ne) : value && typeof value === 'object' && '$gt' in value ? row[key] > value.$gt : String(row[key]) === String(value));
 function mockModel(Model) {
   const records = [];
   rows.set(Model, records);
@@ -67,13 +67,15 @@ User.findOneAndUpdate = async (query, update, options) => {
     if (key.startsWith('preferences.')) { row.preferences ??= {}; row.preferences[key.split('.')[1]] = value; }
     else row[key] = value;
   }
+  for (const key of Object.keys(update.$unset || {})) delete row[key];
   return row;
 };
 User.updateOne = async (query, update) => {
   const row = userRows.find(u => matches(u, query));
   if (!row) return { modifiedCount: 0 };
   Object.assign(row, update.$set);
-  row.tokenVersion += update.$inc.tokenVersion;
+  for (const key of Object.keys(update.$unset || {})) delete row[key];
+  if (update.$inc?.tokenVersion) row.tokenVersion = (row.tokenVersion ?? 0) + update.$inc.tokenVersion;
   return { modifiedCount: 1 };
 };
 

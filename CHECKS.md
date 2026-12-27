@@ -70,3 +70,36 @@ See SECURITY-REVIEW.md for the complete review and residual risks.
   Safari), live Atlas data, and deployed TLS remain manual verification steps.
 
 See docs/PWA.md for local testing and install instructions.
+
+## V2 frontend and production upgrade — final local verification
+
+Node.js 24.24.0, synthetic in-memory DB fixture (no real MongoDB credentials), real Express routes and Chromium browser:
+
+| Check | Result |
+|---|---|
+| Backend, API, validation, security and backup codec | 23/23 passed |
+| Frontend TypeScript and production build | Passed |
+| Frontend lint | Passed (four pre-existing Fast Refresh warnings) |
+| Frontend and backend npm audit | 0 reported vulnerabilities at test time |
+| PWA static checks | 2/2 passed |
+| Browser smoke | Passed: login, sessions, all modules, linked records, CSV, settings, profile, isolation, light/dark, mobile width, no uncaught browser errors |
+| V2 design smoke | Passed: red At Risk, hover lift, unit conversion preview, report row navigation, dark mobile pages, unconfigured mail feedback |
+| Local HTTPS fixture | Passed: secure cookie, logout, cross-tab invalidation |
+| Local HTTPS PWA smoke | Passed: desktop installability, Android/iOS device emulation, offline privacy/reconnect |
+
+Initial JavaScript bundle: 343.70 kB (108.83 kB gzip), compared to the previous 468.00 kB (128.07 kB gzip). Routes load separately; actual user-perceived speed depends on connection, device and Render cold starts. Tests use mock persistence/email, not a live database or email provider. Production IP isolation, live email delivery, and a real encrypted Atlas dump/restore must be completed via docs/PRODUCTION-UPDATE.md and docs/BACKUP.md. Browser mobile emulation does not replace real-device acceptance.
+
+Optional design test (fresh synthetic fixture): build frontend, start `cd backend; node tests/browser-fixture.js`, then run `python checks/design-v2-smoke.py` from the BuildFlow root. BF_SCREENSHOTS_DIR is optional.
+
+## Project-wise budget upgrade — regression results
+
+- Backend/API/security test suite: **25/25 passed** (includes all previous tests plus project-scope/paise/legacy allocation and ownership/deletion tests).
+- Frontend production build and TypeScript: passed. Lint: passed with four existing Fast Refresh warnings.
+- Both npm dependency audits reported 0 vulnerabilities at test time.
+- Full app Chromium regression: passed across public/auth pages, all workspace modules, reports, mobile layout, theme switching, sign-out, account isolation and production bundle.
+- New project-budget Chromium test: passed all-project and selected-project totals, pending/paid and tiny utilization, exceeded budget, historical record assignment, reassignment, refresh persistence, Reports/CSV, project detail links and mobile modal.
+- PWA static checks: 2/2 passed. Local HTTPS smoke and PWA test passed, including desktop installability, Android/iOS device emulation, online/offline privacy and secure sessions.
+
+All database and email tests used synthetic in-memory persistence; no live MongoDB/Render data or credentials were accessed. Real-device and live Atlas acceptance remain owner checks. Existing production mail, rate-limiter and backup configuration requirements are unchanged.
+
+To repeat the dedicated browser test, build frontend first, start a fresh local backend fixture with BF_SEED_LEGACY_EXPENSE=1 (PowerShell: set `$env:BF_SEED_LEGACY_EXPENSE="1"` then `node tests/browser-fixture.js` from backend), and run `python checks/project-budget-smoke.py` from the BuildFlow root. Stop the mock fixture before starting the real app.
